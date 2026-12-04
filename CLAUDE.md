@@ -86,15 +86,36 @@ To add a cat: add an entry to `CATS` in `scripts/cat_data.gd`, put its image in 
 
 This is a team project. `main` and `develop` are both protected by GitHub rulesets: direct pushes, force pushes and deletion are refused, so all changes reach them through pull requests (PRs). Review and comments happen on the PR.
 
-- `main` — stable versions only. Changes arrive only via a PR from `develop` (base `main`, compare `develop`), which needs 1 approval from a teammate with write access.
+- `main` — stable versions only. `develop` is merged into `main` once the game is ready, via a PR (base `main`, compare `develop`) that needs 1 approval from a teammate with write access.
 - `develop` — where finished features collect. Never change files directly on `develop`. Changes arrive only via PRs from feature branches (no approval required).
-- `feature/<short-name>` — one branch per task, created from an up-to-date `develop` (`git pull` first).
+- `feature/<issue-number>-<short-name>` (for example `feature/16-park-minigame`), or `feature/<short-name>` for work without an issue — one branch per task, created from an up-to-date `develop` (`git pull` first).
 - Every time work starts, first create a new feature branch from `develop`, before changing any files.
 - Flow: feature branch → review the diff with the user → commit → push the branch → open a PR into `develop` (Claude uses `gh pr create --base develop`) → merge on GitHub → `git pull` on `develop` → delete the feature branch.
 - Get the user's explicit approval before each commit, push, PR, merge and branch deletion.
 - Claude may merge or close a PR (`gh pr merge` / `gh pr close`) only after the user's explicit approval for that specific PR.
 - `gh-pages` holds only the exported web version (see "Publishing the web version"). It is written only when publishing, is never merged into `develop` or `main`, and is not a place to work.
 - Remote: `origin` → https://github.com/aruorg/pawfect-match-game (GitHub). `main` and `develop` track their `origin` counterparts.
+
+## Working on issues
+
+Work is planned as GitHub issues. Each issue says what to build, which files it changes, how to test it ("Done when") and which issues it needs.
+
+Before making a work plan:
+
+- Read the whole issue and its comments (`gh issue view <n> --comments`). Comments and hand-off notes can change what to build.
+- Only work on an issue assigned to the current user. If it is unassigned or someone else's, say so and ask first.
+- Check the "Needs" line. If an issue it depends on is not merged into `develop` yet, say so before starting.
+
+While working:
+
+- Stay inside the files the issue lists. Do not change files that belong to another person's issue; if a change is needed there, ask in that issue instead.
+- Before opening the PR, merge the latest `develop` into the branch and fix any conflicts.
+
+The PR:
+
+- The description includes `Closes #<n>`, so GitHub closes the issue when the PR is merged.
+- After a review, read the PR's review comments (`gh pr view <n> --comments`) before changing anything.
+- Posting a comment on an issue or PR needs the user's approval, like a push.
 
 ## Running
 
