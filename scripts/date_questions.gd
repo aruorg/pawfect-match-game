@@ -1,62 +1,58 @@
 class_name DateQuestions
 extends RefCounted
-## Builds the questions for one date.
+## Builds the questions for the cafe minigame ("Remind me-ow").
 ##
-## In every question one cat has forgotten something about the other cat,
-## and the player has to pick the right answer out of three.
-## Other scripts use it with: DateQuestions.make_questions(cat_a, cat_b)
+## In every question one cat has forgotten what the other cat likes, and the
+## player picks the right like out of three. Questions are about likes only:
+## traits decide how well two cats fit, and never appear here.
+##
+## Other scripts use it with:
+##     DateQuestions.make_question(forgetful_cat, remembered_cat)
 
-## Extra wrong answers that no cat has, so there are always enough to pick from.
-const EXTRA_LIKES := ["cardboard boxes", "sunny windows", "long walks"]
-const EXTRA_TRAITS := ["Brave", "Messy", "Curious"]
+## Every like a cat can have. These are also the 8 like icons the artist
+## draws (res://assets/tiles/like_<name>.png). Add a like here when a new
+## cat brings a new one.
+const ALL_LIKES: Array[StringName] = [
+	&"fish", &"quiet places", &"loud music", &"books",
+	&"rainy days", &"sunny windows", &"shrimp", &"chicken",
+]
 
-
-## Returns four questions: two about each cat, taking turns.
-## Each question is a Dictionary with:
-##   "about":   "a" or "b" - which cat the question is about
-##   "text":    the question shown to the player
-##   "options": three answers in random order
-##   "correct": the right answer
-static func make_questions(cat_a: Dictionary, cat_b: Dictionary) -> Array:
-	var about_b: Array = _questions_about(cat_b, cat_a, "b")
-	var about_a: Array = _questions_about(cat_a, cat_b, "a")
-	return [about_b[0], about_a[0], about_b[1], about_a[1]]
+## How many wrong answers sit next to the right one.
+const WRONG_ANSWERS := 2
 
 
-## Makes the two questions about one cat: one on a like, one on a trait.
-static func _questions_about(cat: Dictionary, forgetful_cat: Dictionary, about: String) -> Array:
-	var like_question: Dictionary = _make_question(
-		cat, about, "likes", EXTRA_LIKES,
-		"%s forgot what %s likes. Remind %s:" % [forgetful_cat["name"], cat["name"], forgetful_cat["name"]]
-	)
-	var trait_question: Dictionary = _make_question(
-		cat, about, "traits", EXTRA_TRAITS,
-		"%s forgot: what is %s like? Remind %s:" % [forgetful_cat["name"], cat["name"], forgetful_cat["name"]]
-	)
-	var questions: Array = [like_question, trait_question]
-	questions.shuffle()  # random order, so the like question is not always first
-	return questions
+## Makes one question. Returns a Dictionary with:
+##   "text":    for example "Mochi forgot what Biscuit likes."
+##   "correct": the right answer, one of [param remembered]'s two likes
+##   "options": three answers in random order (the right one and two wrong)
+## The wrong answers are likes that NEITHER cat has, so a wrong answer can
+## never secretly be right.
+## [param avoid] is a like that should not be the answer this time (the one
+## asked about this cat last time), so the same question does not repeat.
+static func make_question(forgetful: CatData, remembered: CatData, avoid: StringName = &"") -> Dictionary:
+	# The right answer: one of the remembered cat's likes, if possible not
+	# the same one as last time.
+	var choices: Array = []
+	for like in remembered.likes:
+		if like != avoid:
+			choices.append(like)
+	if choices.is_empty():
+		choices = Array(remembered.likes)
+	var correct: StringName = choices.pick_random()
 
-
-## Makes one question. "key" is "likes" or "traits" - which list of the cat to use.
-static func _make_question(cat: Dictionary, about: String, key: String, extras: Array, text: String) -> Dictionary:
-	# The right answer: one random entry from the cat's own list.
-	var correct: String = cat[key].pick_random()
-
-	# The wrong answers come from the extras, minus anything this cat really
-	# has. Issue #17 can widen this pool again once it knows which cats are
-	# on the date; CatData is a Resource now and no longer keeps a full list.
+	# The wrong answers: likes neither cat has, picked at random.
 	var wrong_pool: Array = []
-	for item in extras:
-		if not cat[key].has(item):
-			wrong_pool.append(item)
+	for like in ALL_LIKES:
+		if not like in forgetful.likes and not like in remembered.likes:
+			wrong_pool.append(like)
 	wrong_pool.shuffle()
 
 	var options: Array = [correct]
-	for item in wrong_pool:
-		if options.size() >= 3:
-			break
-		options.append(item)
+	options.append_array(wrong_pool.slice(0, WRONG_ANSWERS))
 	options.shuffle()
 
-	return {"about": about, "text": text, "options": options, "correct": correct}
+	return {
+		"text": "%s forgot what %s likes." % [forgetful.display_name, remembered.display_name],
+		"correct": correct,
+		"options": options,
+	}
