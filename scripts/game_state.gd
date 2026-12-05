@@ -240,6 +240,65 @@ func clear_pair() -> void:
 func has_won() -> bool:
 	return couples_made >= COUPLES_TO_WIN
 
+# --- From one date to the next ------------------------------------------------
+
+## What happens once a date has been rated.
+enum Outcome {
+	NEXT_DATE,   ## The same pair goes on to the next place.
+	COUPLE,      ## Three dates done and the last was Great: they move in.
+	PAIR_ENDS,   ## They go back to the hub on a cooldown.
+}
+
+
+## The gate after the date that has just been rated, from its [param points].
+## All three gates live here, so the result screen only has to say them in
+## words and the rules can be read in one place.
+func outcome_after_date(points: int) -> Outcome:
+	if pair.size() < 2:
+		return Outcome.PAIR_ENDS
+
+	var great := is_great(points)
+	match date_index:
+		0:
+			# The cafe. A Great date always goes on. A Failed one still does
+			# when the pair is willing enough - a fixed check and not a roll,
+			# so the match check can promise it before the player commits.
+			if great or survives_failed_first_date(pair[0], pair[1]):
+				return Outcome.NEXT_DATE
+			return Outcome.PAIR_ENDS
+		1:
+			# The park. Only a Great date reaches the restaurant. Sweet talk
+			# can turn a Failed one around before this is asked.
+			return Outcome.NEXT_DATE if great else Outcome.PAIR_ENDS
+		_:
+			# The restaurant, the last one.
+			return Outcome.COUPLE if great else Outcome.PAIR_ENDS
+
+
+## The same pair moves on to the next place, with fresh moods.
+func advance_date() -> void:
+	date_index += 1
+	start_date()
+
+
+## Sweet talk is offered on the result screen when the park went badly and
+## the player owns one. Once a pair, and only there.
+func can_sweet_talk(points: int) -> bool:
+	return date_index == 1 \
+		and not is_great(points) \
+		and not sweet_talk_used_this_pair \
+		and perk_count(&"sweet_talk") > 0
+
+
+## Spends one Sweet talk. It is not limited to one a date like the minigame
+## perks, so it does not go through use_perk().
+func use_sweet_talk() -> bool:
+	if sweet_talk_used_this_pair or perk_count(&"sweet_talk") <= 0:
+		return false
+	perks[&"sweet_talk"] = perk_count(&"sweet_talk") - 1
+	sweet_talk_used_this_pair = true
+	return true
+
 # --- Private -------------------------------------------------------------------
 
 ## Below two cats the player could not pair anyone, so one arrives free.

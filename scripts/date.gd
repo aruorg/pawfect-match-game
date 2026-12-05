@@ -33,6 +33,12 @@ const PLACES := [
 
 const BACKGROUND_SIZE := Vector2i(1920, 1080)
 
+## Testing aid for the gates (issue #20). Set this to a mood from 0.0 to 1.0
+## and every date ends with both cats at that mood, so any branch can be
+## reached without having to play a minigame well or badly on purpose:
+## 0.9 is a Great date, 0.2 a Failed one. -1.0 is off. Leave it off.
+const DEBUG_FORCE_MOOD := -1.0
+
 ## Draft talk lines, one list per date, in the order they are said.
 ## "who" is 0 for the first cat and 1 for the second. In the text,
 ## {me} becomes the speaker's name and {them} the other cat's, so the same
@@ -156,6 +162,9 @@ func _on_scored(cat_index: int, mood_delta: float) -> void:
 
 
 func _on_finished() -> void:
+	if DEBUG_FORCE_MOOD >= 0.0:
+		GameState.mood[0] = DEBUG_FORCE_MOOD
+		GameState.mood[1] = DEBUG_FORCE_MOOD
 	Router.go_to("result")
 
 

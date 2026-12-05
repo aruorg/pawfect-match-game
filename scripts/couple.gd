@@ -1,21 +1,46 @@
 extends Control
-## Stub couple page. Issue #20 decides when this is reached.
+## Two cats became a couple: three Great dates in a row.
+##
+## The couple is made here rather than on the result screen, so the page can
+## read who it was before GameState clears the pair. Both cats leave the game
+## for good and couples_made goes up by one. After the third couple the
+## ending page opens instead of the hub.
+##
+## Run on its own with F6 to see a sample couple.
 
-@onready var _title: Label = $Panel/Title
-@onready var _back: Button = $Panel/Buttons/Back
+@onready var _headline: Label = $Panel/Headline
+@onready var _subtitle: Label = $Panel/Subtitle
+@onready var _pictures: Array[TextureRect] = [$Panel/Cats/A/Picture, $Panel/Cats/B/Picture]
+@onready var _names: Array[Label] = [$Panel/Cats/A/NameLabel, $Panel/Cats/B/NameLabel]
+@onready var _continue: Button = $Panel/ContinueRow/Continue
 
 
 func _ready() -> void:
-	_back.pressed.connect(_on_back)
-	if GameState.pair.size() == 2:
-		_title.text = "%s and %s became a couple" % [
-			GameState.pair[0].display_name, GameState.pair[1].display_name,
-		]
+	_continue.pressed.connect(_on_continue)
 
+	if GameState.pair.size() < 2 and get_tree().current_scene == self:
+		GameState.start_pair(GameState.owned[0], GameState.owned[1])
 
-func _on_back() -> void:
+	if GameState.pair.size() < 2:
+		push_error("Couple: no pair to celebrate.")
+		return
+
+	# Read the pair before ending it: end_pair_as_couple() clears it.
+	var first := GameState.pair[0].display_name
+	var second := GameState.pair[1].display_name
+	for i in 2:
+		var cat: CatData = GameState.pair[i]
+		_pictures[i].texture = cat.get_portrait()
+		_names[i].text = cat.display_name
+
 	GameState.end_pair_as_couple()
-	if GameState.has_won():
-		Router.go_to("ending")
-	else:
-		Router.go_to("hub")
+
+	_headline.text = "%s and %s became a couple" % [first, second]
+	_subtitle.text = "They have moved out together. That is %d of %d." % [
+		GameState.couples_made, GameState.COUPLES_TO_WIN,
+	]
+	_continue.text = "See how it ended" if GameState.has_won() else "Back to the studio"
+
+
+func _on_continue() -> void:
+	Router.go_to("ending" if GameState.has_won() else "hub")
