@@ -43,16 +43,20 @@ static func _make_question(cat: Dictionary, about: String, key: String, extras: 
 	# The right answer: one random entry from the cat's own list.
 	var correct: String = cat[key].pick_random()
 
-	# The wrong answers: everything the OTHER cats have that this cat does not,
-	# plus the extras. Two of them are picked at random.
-	var wrong_pool: Array = extras.duplicate()
-	for other_cat in CatData.CATS:
-		for item in other_cat[key]:
-			if not cat[key].has(item) and not wrong_pool.has(item):
-				wrong_pool.append(item)
+	# The wrong answers come from the extras, minus anything this cat really
+	# has. Issue #17 can widen this pool again once it knows which cats are
+	# on the date; CatData is a Resource now and no longer keeps a full list.
+	var wrong_pool: Array = []
+	for item in extras:
+		if not cat[key].has(item):
+			wrong_pool.append(item)
 	wrong_pool.shuffle()
 
-	var options: Array = [correct, wrong_pool[0], wrong_pool[1]]
+	var options: Array = [correct]
+	for item in wrong_pool:
+		if options.size() >= 3:
+			break
+		options.append(item)
 	options.shuffle()
 
 	return {"about": about, "text": text, "options": options, "correct": correct}
