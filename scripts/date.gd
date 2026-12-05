@@ -33,6 +33,26 @@ const PLACES := [
 
 const BACKGROUND_SIZE := Vector2i(1920, 1080)
 
+## The perk that belongs to each place, in the same order as PLACES. Only
+## this one is offered here, and only while its own minigame is running.
+const PERKS := [&"gentle_hint", &"dizzy_mouse", &"second_glance"]
+const PERK_NAMES := {
+	&"gentle_hint": "Gentle hint",
+	&"dizzy_mouse": "Dizzy mouse",
+	&"second_glance": "Second glance",
+}
+const PERK_HINTS := {
+	&"gentle_hint": "Takes one wrong answer away.",
+	&"dizzy_mouse": "The mouse runs slow for one try.",
+	&"second_glance": "Shows the orders again for 3 seconds.",
+}
+const PERK_ICONS := {
+	&"gentle_hint": "res://assets/ui/perk_gentle_hint.png",
+	&"dizzy_mouse": "res://assets/ui/perk_dizzy_mouse.png",
+	&"second_glance": "res://assets/ui/perk_second_glance.png",
+}
+const PERK_ICON_SIZE := Vector2i(128, 128)
+
 ## Testing aid for the gates (issue #20). Set this to a mood from 0.0 to 1.0
 ## and every date ends with both cats at that mood, so any branch can be
 ## reached without having to play a minigame well or badly on purpose:
@@ -70,6 +90,7 @@ const TALK := [
 @onready var _cats: Array[TextureRect] = [$Talk/CatA, $Talk/CatB]
 @onready var _bubbles: Array = [$Talk/BubbleA, $Talk/BubbleB]
 @onready var _bars: Array = [$Bars/MoodA, $Bars/MoodB]
+@onready var _perk_button: Button = $PerkSlot/PerkButton
 
 var _place: int = 0
 var _lines: Array = []
@@ -100,6 +121,9 @@ func _ready() -> void:
 		_bars[i].setup(cat)
 		_bubbles[i].visible = false
 	_refresh_bars()
+
+	_perk_button.pressed.connect(_on_perk_pressed)
+	_refresh_perk()   # Hidden until the minigame is actually running.
 
 	_talk.gui_input.connect(_on_talk_input)
 	_lines = TALK[_place]
@@ -153,6 +177,7 @@ func _start_minigame() -> void:
 	_game.finished.connect(_on_finished)
 	# begin() after add_child, so the minigame's own nodes are ready.
 	_game.begin(GameState.pair)
+	_refresh_perk()
 
 
 ## cat_index is -1 when the minigame moved both cats at once.
@@ -171,3 +196,36 @@ func _on_finished() -> void:
 func _refresh_bars() -> void:
 	for i in 2:
 		_bars[i].set_mood(GameState.mood[i])
+
+
+# --- The perk --------------------------------------------------------------
+
+## The perk for this place: Gentle hint at the cafe, Dizzy mouse at the park,
+## Second glance at the restaurant.
+func _perk_id() -> StringName:
+	return PERKS[_place]
+
+
+## The button is only there while the minigame is running, the player owns
+## one, and no perk has been used on this date yet.
+func _refresh_perk() -> void:
+	var id := _perk_id()
+	var usable := _game != null \
+		and not GameState.perk_used_this_date \
+		and GameState.perk_count(id) > 0
+	_perk_button.visible = usable
+	if not usable:
+		return
+	_perk_button.text = "x%d" % GameState.perk_count(id)
+	_perk_button.tooltip_text = "%s: %s" % [PERK_NAMES[id], PERK_HINTS[id]]
+	_perk_button.icon = Art.tex(PERK_ICONS[id], PERK_ICON_SIZE)
+
+
+## Spends the perk and lets the minigame do whatever its own perk does. The
+## minigames each have use_perk() already; none of them needed changing.
+func _on_perk_pressed() -> void:
+	if not GameState.use_perk(_perk_id()):
+		return
+	if _game != null and _game.has_method("use_perk"):
+		_game.use_perk()
+	_refresh_perk()
