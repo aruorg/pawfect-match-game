@@ -17,8 +17,11 @@ func _ready() -> void:
 	Router.go_to("title")
 
 
-func _on_screen_changed(_screen: String) -> void:
+func _on_screen_changed(screen: String) -> void:
 	_refresh_treats()
+	# The title screen has no treats to show yet, so the counter is hidden
+	# there.
+	_treats.visible = screen != "title"
 
 
 func _process(_delta: float) -> void:
