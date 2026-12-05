@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/title.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/lofi_theme.tres" id="2_theme"]
 
 [node name="TitleScreen" type="Control"]
 layout_mode = 3
@@ -9,39 +10,45 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Panel" type="VBoxContainer" parent="."]
+[node name="Background" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = 48.0
-offset_right = -80.0
-offset_bottom = -48.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Title" type="Label" parent="Panel"]
-layout_mode = 2
-text = "Pawfect Match"
-horizontal_alignment = 1
+[node name="Logo" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 110.0
+offset_right = 990.0
+offset_bottom = 390.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Info" type="Label" parent="Panel"]
-layout_mode = 2
-size_flags_vertical = 3
-text = "Stub title screen."
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
-
-[node name="Buttons" type="HBoxContainer" parent="Panel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 20
-
-[node name="Play" type="Button" parent="Panel/Buttons"]
-layout_mode = 2
+[node name="PlayButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 450.0
+offset_right = 780.0
+offset_bottom = 534.0
+theme_override_font_sizes/font_size = 36
 text = "Play"
+
+[node name="SoundButton" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 600.0
+offset_top = 556.0
+offset_right = 680.0
+offset_bottom = 636.0
+tooltip_text = "Sound: on"
+ignore_texture_size = true
+stretch_mode = 5
