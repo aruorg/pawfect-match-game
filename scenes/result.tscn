@@ -1,6 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/result.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/lofi_theme.tres" id="2_theme"]
+
+[sub_resource type="FontVariation" id="FontVariation_bold"]
+variation_embolden = 0.8
 
 [node name="ResultScreen" type="Control"]
 layout_mode = 3
@@ -9,47 +13,117 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Panel" type="VBoxContainer" parent="."]
+[node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = 48.0
-offset_right = -80.0
-offset_bottom = -48.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+mouse_filter = 2
+color = Color(0.98, 0.83, 0.88, 1)
 
-[node name="Title" type="Label" parent="Panel"]
+[node name="Panel" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 56.0
+offset_right = 1040.0
+offset_bottom = 680.0
+theme_override_constants/separation = 18
+
+[node name="Headline" type="Label" parent="Panel"]
 layout_mode = 2
-text = "Result"
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 44
+text = "Great date!"
 horizontal_alignment = 1
 
-[node name="Info" type="Label" parent="Panel"]
+[node name="Subtitle" type="Label" parent="Panel"]
 layout_mode = 2
-size_flags_vertical = 3
-text = ""
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+text = "0 of 5 points"
 horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Panel"]
+[node name="Dots" type="HBoxContainer" parent="Panel"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 20
+theme_override_constants/separation = 16
 
-[node name="Hub" type="Button" parent="Panel/Buttons"]
+[node name="Cats" type="HBoxContainer" parent="Panel"]
 layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 80
+
+[node name="A" type="VBoxContainer" parent="Panel/Cats"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Picture" type="TextureRect" parent="Panel/Cats/A"]
+custom_minimum_size = Vector2(260, 200)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoodLabel" type="Label" parent="Panel/Cats/A"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 22
+text = "Cat  50%"
+horizontal_alignment = 1
+
+[node name="B" type="VBoxContainer" parent="Panel/Cats"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Picture" type="TextureRect" parent="Panel/Cats/B"]
+custom_minimum_size = Vector2(260, 200)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoodLabel" type="Label" parent="Panel/Cats/B"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 22
+text = "Cat  50%"
+horizontal_alignment = 1
+
+[node name="Treats" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 14
+
+[node name="Bowl" type="TextureRect" parent="Panel/Treats"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Earned" type="Label" parent="Panel/Treats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 30
+text = "+0 treats"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Panel"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContinueRow" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+alignment = 1
+
+[node name="Continue" type="Button" parent="Panel/ContinueRow"]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
 text = "Back to the studio"
-
-[node name="Couple" type="Button" parent="Panel/Buttons"]
-layout_mode = 2
-text = "They became a couple"
-
-[node name="Ending" type="Button" parent="Panel/Buttons"]
-layout_mode = 2
-text = "See the ending"
