@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CatData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/cat_data.gd" id="1_catdata"]
+
+[resource]
+script = ExtResource("1_catdata")
+id = &"luna"
+display_name = "Luna"
+age = 7
+personality = "Dreamy and gentle"
+traits = Array[StringName]([&"Lazy", &"Shy", &"Messy"])
+likes = Array[StringName]([&"sunny windows", &"quiet places"])
+willingness = 0.8
