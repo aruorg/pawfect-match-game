@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/studio.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/lofi_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/cat_card.tscn" id="3_card"]
+[ext_resource type="Script" path="res://scripts/lock_icon.gd" id="4_lock"]
 
 [node name="Studio" type="Control"]
 layout_mode = 3
@@ -39,9 +40,9 @@ vertical_alignment = 1
 [node name="CatList" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 32.0
-offset_top = 80.0
+offset_top = 124.0
 offset_right = 312.0
-offset_bottom = 600.0
+offset_bottom = 696.0
 
 [node name="Inset" type="MarginContainer" parent="CatList"]
 layout_mode = 2
@@ -62,9 +63,9 @@ theme_override_constants/separation = 0
 [node name="Stage" type="Control" parent="."]
 layout_mode = 0
 offset_left = 340.0
-offset_top = 80.0
+offset_top = 124.0
 offset_right = 800.0
-offset_bottom = 600.0
+offset_bottom = 696.0
 mouse_filter = 2
 
 [node name="Body" type="TextureRect" parent="Stage"]
@@ -72,20 +73,92 @@ layout_mode = 0
 mouse_filter = 2
 expand_mode = 1
 
+[node name="BigLock" type="Control" parent="Stage"]
+visible = false
+layout_mode = 0
+offset_right = 110.0
+offset_bottom = 130.0
+mouse_filter = 2
+script = ExtResource("4_lock")
+
 [node name="Profile" parent="." instance=ExtResource("3_card")]
 layout_mode = 0
 offset_left = 828.0
-offset_top = 80.0
-offset_right = 1248.0
-offset_bottom = 600.0
-
-[node name="ShopSlot" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 32.0
-offset_top = 620.0
+offset_top = 124.0
 offset_right = 1248.0
 offset_bottom = 696.0
-mouse_filter = 2
-alignment = 1
+
+[node name="PerkShopButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1058.0
+offset_top = 64.0
+offset_right = 1248.0
+offset_bottom = 112.0
+theme_override_font_sizes/font_size = 20
+text = "Perk shop"
+
+[node name="PerkShop" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="PerkShop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.2, 0.05, 0.15, 0.45)
+
+[node name="Window" type="PanelContainer" parent="PerkShop"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -290.0
+offset_right = 400.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="PerkShop/Window"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Rows" type="VBoxContainer" parent="PerkShop/Window/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="HBoxContainer" parent="PerkShop/Window/Margin/Rows"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="PerkShop/Window/Margin/Rows/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+text = "Perk shop"
+
+[node name="Close" type="Button" parent="PerkShop/Window/Margin/Rows/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Close"
+
+[node name="Grid" type="GridContainer" parent="PerkShop/Window/Margin/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
+columns = 2
 
 [node name="RefreshTimer" type="Timer" parent="."]

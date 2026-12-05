@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://dhqphomm53bmw"]
+[gd_scene load_steps=3 format=3 uid="uid://dhqphomm53bmw"]
 
 [ext_resource type="Script" uid="uid://ca1ht1gmche3s" path="res://scripts/main.gd" id="1_main"]
+
+[sub_resource type="FontVariation" id="FontVariation_bold"]
+variation_embolden = 0.8
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -35,10 +38,13 @@ anchor_left = 1.0
 anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 0.0
-offset_left = -200.0
-offset_top = 16.0
-offset_right = -24.0
-offset_bottom = 48.0
+offset_left = -300.0
+offset_top = 14.0
+offset_right = -32.0
+offset_bottom = 54.0
 grow_horizontal = 0
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 26
 text = "Treats: 0"
 horizontal_alignment = 2

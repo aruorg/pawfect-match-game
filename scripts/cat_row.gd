@@ -19,6 +19,7 @@ var cat: CatData
 @onready var _portrait: TextureRect = $Content/Frame/Portrait
 @onready var _name: Label = $Content/Texts/NameLine/Name
 @onready var _heart: Label = $Content/Texts/NameLine/Heart
+@onready var _lock: Control = $Content/Texts/NameLine/Lock
 @onready var _status: Label = $Content/Texts/Status
 @onready var _line: ColorRect = $Line
 
@@ -45,6 +46,12 @@ func set_status(text: String, shown: bool, resting: bool, picked: bool) -> void:
 	# background), which marks the cat that is on show.
 	button_pressed = shown
 	modulate = RESTING_TINT if resting else NORMAL_TINT
+
+
+## Shows a padlock next to the name (where the heart goes) for a cat that is
+## still for sale.
+func set_locked(locked: bool) -> void:
+	_lock.visible = locked
 
 
 ## Shows or hides the pink line under the row. The hub hides it on the last
