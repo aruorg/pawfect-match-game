@@ -1,6 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/match_check.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/lofi_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/cat_card.tscn" id="3_card"]
+
+[sub_resource type="FontVariation" id="FontVariation_bold"]
+variation_embolden = 0.8
 
 [node name="MatchCheck" type="Control"]
 layout_mode = 3
@@ -9,43 +14,129 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Panel" type="VBoxContainer" parent="."]
+[node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 80.0
-offset_top = 48.0
-offset_right = -80.0
-offset_bottom = -48.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 24
+mouse_filter = 2
+color = Color(0.98, 0.83, 0.88, 1)
 
-[node name="Title" type="Label" parent="Panel"]
-layout_mode = 2
-text = "Match check"
-horizontal_alignment = 1
-
-[node name="Info" type="Label" parent="Panel"]
-layout_mode = 2
-size_flags_vertical = 3
-text = "No pair chosen."
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 18.0
+offset_right = 1040.0
+offset_bottom = 72.0
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 36
+text = "Cat  +  Cat"
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Panel"]
+[node name="LeftCard" parent="." instance=ExtResource("3_card")]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 90.0
+offset_right = 360.0
+offset_bottom = 600.0
+
+[node name="RightCard" parent="." instance=ExtResource("3_card")]
+layout_mode = 0
+offset_left = 920.0
+offset_top = 90.0
+offset_right = 1240.0
+offset_bottom = 600.0
+
+[node name="Middle" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 100.0
+offset_right = 890.0
+offset_bottom = 600.0
+theme_override_constants/separation = 14
+
+[node name="MatchLabel" type="Label" parent="Middle"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 26
+text = "Match"
+horizontal_alignment = 1
+
+[node name="Dots" type="HBoxContainer" parent="Middle"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
-[node name="Back" type="Button" parent="Panel/Buttons"]
+[node name="Sentence" type="Label" parent="Middle"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "They agree on ..."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AgreeTitle" type="Label" parent="Middle"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 18
+text = "Agree on"
+horizontal_alignment = 1
+
+[node name="AgreePills" type="HBoxContainer" parent="Middle"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="ClashTitle" type="Label" parent="Middle"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 18
+text = "Clash on"
+horizontal_alignment = 1
+
+[node name="ClashRows" type="VBoxContainer" parent="Middle"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Spacer" type="Control" parent="Middle"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Willingness" type="Label" parent="Middle"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 20
+text = "Average willingness 0%"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="Middle"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Note"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 620.0
+offset_right = 1040.0
+offset_bottom = 690.0
+alignment = 1
+theme_override_constants/separation = 40
+
+[node name="Back" type="Button" parent="Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
 text = "Pick someone else"
 
-[node name="StartDate" type="Button" parent="Panel/Buttons"]
+[node name="StartDate" type="Button" parent="Buttons"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 22
 text = "Send them on a date"
