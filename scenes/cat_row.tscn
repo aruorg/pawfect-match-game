@@ -1,0 +1,114 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/cat_row.gd" id="1_script"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plain"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
+bg_color = Color(0.99, 0.92, 0.95, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shown"]
+bg_color = Color(0.98, 0.84, 0.89, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_frame"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.85, 0.45, 0.6, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="FontVariation" id="FontVariation_bold"]
+variation_embolden = 0.8
+
+[node name="CatRow" type="Button"]
+custom_minimum_size = Vector2(0, 86)
+theme_override_styles/focus = SubResource("StyleBoxEmpty_plain")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_plain")
+theme_override_styles/hover = SubResource("StyleBoxFlat_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_shown")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFlat_shown")
+toggle_mode = true
+script = ExtResource("1_script")
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_right = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Frame" type="Panel" parent="Content"]
+custom_minimum_size = Vector2(84, 68)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_frame")
+
+[node name="Portrait" type="TextureRect" parent="Content/Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_top = 7.0
+offset_right = -7.0
+offset_bottom = -7.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Texts" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="NameLine" type="HBoxContainer" parent="Content/Texts"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Name" type="Label" parent="Content/Texts/NameLine"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.15, 0.25, 1)
+theme_override_fonts/font = SubResource("FontVariation_bold")
+theme_override_font_sizes/font_size = 26
+text = "Name"
+
+[node name="Heart" type="Label" parent="Content/Texts/NameLine"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.3, 0.5, 1)
+theme_override_font_sizes/font_size = 26
+text = "♥"
+
+[node name="Status" type="Label" parent="Content/Texts"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.35, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "Ready"
+
+[node name="Line" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.94, 0.62, 0.74, 1)

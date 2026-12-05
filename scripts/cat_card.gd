@@ -1,56 +1,80 @@
 extends PanelContainer
-## One cat card: portrait, name, traits, willingness and a Select button.
+## The profile panel for one cat: name, age, personality, trait pills, likes,
+## willingness and a Select button.
+##
+## The hub shows it next to the big cat. The match check can reuse it with
+## show_as_profile(), which hides the Select button and shows the portrait.
 ##
 ## The card does not decide anything itself. When its button is pressed it
-## sends out the "select_pressed" signal, and the screen that owns the card
-## (the cat picker) decides what happens.
+## sends "select_pressed", and the screen that owns the card decides what
+## happens.
 
 ## Sent when the Select button is pressed. Carries this card's cat.
-signal select_pressed(cat: Dictionary)
+signal select_pressed(cat: CatData)
+
+const TRAIT_PILL := preload("res://scenes/trait_pill.tscn")
 
 ## The cat this card is showing.
-var cat: Dictionary = {}
+var cat: CatData
 
-@onready var portrait: TextureRect = $Margin/Rows/Portrait
-@onready var name_label: Label = $Margin/Rows/NameLabel
-@onready var personality_label: Label = $Margin/Rows/PersonalityLabel
-@onready var traits_label: Label = $Margin/Rows/TraitsLabel
-@onready var likes_label: Label = $Margin/Rows/LikesLabel
-@onready var willingness_label: Label = $Margin/Rows/WillingnessLabel
-@onready var willingness_bar: ProgressBar = $Margin/Rows/WillingnessBar
-@onready var select_button: Button = $Margin/Rows/SelectButton
+@onready var _portrait: TextureRect = $Margin/Rows/Portrait
+@onready var _name: Label = $Margin/Rows/NameLabel
+@onready var _personality: Label = $Margin/Rows/PersonalityLabel
+@onready var _traits: HBoxContainer = $Margin/Rows/Traits
+@onready var _likes: Label = $Margin/Rows/LikesLabel
+@onready var _willingness_label: Label = $Margin/Rows/WillingnessLabel
+@onready var _willingness_bar: ProgressBar = $Margin/Rows/WillingnessBar
+@onready var _select: Button = $Margin/Rows/SelectButton
 
 
-## Fills the card with one cat's data.
-## Call this after the card has been added to a screen with add_child().
-func setup(new_cat: Dictionary) -> void:
+func _ready() -> void:
+	_select.pressed.connect(func() -> void: select_pressed.emit(cat))
+
+
+## Fills the card with one cat. Call after the card has been added to a
+## screen with add_child().
+func setup(new_cat: CatData) -> void:
 	cat = new_cat
-	portrait.texture = load(cat["image"])
-	name_label.text = "%s, age %d" % [cat["name"], cat["age"]]
-	personality_label.text = cat["personality"]
-	# join() glues the list of traits into one text: "Lazy, Foodie, Shy"
-	traits_label.text = ", ".join(PackedStringArray(cat["traits"]))
-	likes_label.text = "Likes: " + ", ".join(PackedStringArray(cat["likes"]))
-	willingness_label.text = "Willingness %d%%" % cat["willingness"]
-	willingness_bar.value = cat["willingness"]
+	_portrait.texture = cat.get_portrait()
+	_name.text = "%s, age %d" % [cat.display_name, cat.age]
+	_personality.text = cat.personality
+
+	# One pill per trait. Take the old cat's pills out first (remove_child
+	# right away, so they do not show for one more frame), then free them.
+	for pill in _traits.get_children():
+		_traits.remove_child(pill)
+		pill.queue_free()
+	for trait_name in cat.traits:
+		var pill := TRAIT_PILL.instantiate()
+		_traits.add_child(pill)
+		pill.setup(trait_name)
+
+	# join() glues the list into one text: "fish, quiet places".
+	var likes: PackedStringArray = []
+	for like in cat.likes:
+		likes.append(String(like))
+	_likes.text = "Likes: " + ", ".join(likes)
+
+	# Willingness is stored as 0.0 to 1.0; people read it as a percentage.
+	var percent := roundi(cat.willingness * 100.0)
+	_willingness_label.text = "Willingness %d%%" % percent
+	_willingness_bar.value = percent
+
+
+## Shows or hides the round portrait at the top. The hub hides it, because
+## the big picture of the cat is already right next to the card.
+func show_portrait(visible_now: bool) -> void:
+	_portrait.visible = visible_now
+
+
+## Sets the Select button's text, and whether it can be pressed.
+func set_select_button(text: String, enabled: bool) -> void:
+	_select.text = text
+	_select.disabled = not enabled
 
 
 ## Turns the card into a "just looking" card for screens where the cat is
-## already picked: no Select button, and a bigger portrait.
+## already picked: no Select button, portrait shown.
 func show_as_profile() -> void:
-	select_button.hide()
-	portrait.custom_minimum_size.y = 315
-
-
-## Changes how the card looks when its cat is picked or not picked.
-func set_selected(is_selected: bool) -> void:
-	if is_selected:
-		select_button.text = "Selected"
-		self_modulate = Color(1, 0.8, 0.88)  # pink tint on the card background
-	else:
-		select_button.text = "Select"
-		self_modulate = Color(1, 1, 1)  # normal colour
-
-
-func _on_select_button_pressed() -> void:
-	select_pressed.emit(cat)
+	_select.hide()
+	show_portrait(true)
