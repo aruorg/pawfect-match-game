@@ -1,0 +1,276 @@
+extends Control
+## Cafe minigame (date 1): "Remind me-ow".
+##
+## Everything sits on one big board, like the restaurant. It starts with an
+## intro (name, what to do, Start). Then 4 rounds of 30 seconds:
+##   - One cat has forgotten what the other cat likes. The cats take turns:
+##     Mochi forgets, then Biscuit, then Mochi, then Biscuit, so both cats'
+##     moods get the same chances.
+##   - The forgetful cat has a "?" bubble. The player picks the right like
+##     out of 3 tiles (DateQuestions makes the question).
+##   - Right: +20% mood to the cat being remembered. Wrong, or time runs
+##     out: -10% to that cat. Only ONE cat's mood moves, so cat_index is 0
+##     or 1 here (the park and restaurant always move both cats).
+##   - The answer flashes for a moment (right tile green, a wrong pick red),
+##     then the next round starts by itself.
+##   - After round 4 an "All done!" page shows how many answers were right
+##     and how much each cat's mood went up or down. Its Done button sends
+##     "finished".
+##
+## Like every minigame it only reports (scored, finished); the date screen
+## owns the mood.
+##
+## Run this scene on its own (F6) to test it: it starts with Mochi and
+## Biscuit and prints every signal. Press H to test the Gentle hint perk.
+
+## cat_index: 0 or 1, the cat whose mood changes. mood_delta on the 0-to-1
+## scale (0.2 = 20%).
+signal scored(cat_index: int, mood_delta: float)
+signal finished()
+
+# --- Numbers to tune while playtesting --------------------------------------
+
+const ROUNDS := 4
+const SECONDS_PER_ROUND := 30.0
+const RIGHT_DELTA := 0.20
+const WRONG_DELTA := -0.10
+## How long the green / red answer stays up before the next round.
+const FLASH_SECONDS := 1.5
+
+const RIGHT_COLOR := Color(0.55, 0.82, 0.5)
+const WRONG_COLOR := Color(0.93, 0.42, 0.42)
+
+## Like icons: res://assets/tiles/like_fish.png, like_quiet_places.png and
+## so on (spaces become _). Until a file exists, Art.tex() shows magenta.
+const LIKE_ICON_PATH := "res://assets/tiles/like_%s.png"
+const LIKE_ICON_SIZE := Vector2i(96, 96)
+
+## Cats used when this scene runs on its own (F6).
+const TEST_PAIR := ["res://assets/cats/mochi.tres", "res://assets/cats/biscuit.tres"]
+
+const TILE := preload("res://scenes/tile_button.tscn")
+
+@onready var _intro: VBoxContainer = $Intro
+@onready var _start: Button = $Intro/StartButton
+@onready var _info: VBoxContainer = $Info
+@onready var _round_label: Label = $Info/RoundLabel
+@onready var _time_label: Label = $Info/TimeLabel
+@onready var _cats: Control = $Cats
+@onready var _cat_pictures: Array[TextureRect] = [$Cats/CatA, $Cats/CatB]
+@onready var _bubbles: Array[PanelContainer] = [$Cats/BubbleA, $Cats/BubbleB]
+@onready var _bubble_texts: Array[Label] = [$Cats/BubbleA/Margin/Text, $Cats/BubbleB/Margin/Text]
+@onready var _question: Label = $Question
+@onready var _tiles: HBoxContainer = $Tiles
+@onready var _summary: VBoxContainer = $Summary
+@onready var _score_label: Label = $Summary/ScoreLabel
+@onready var _mood_label: Label = $Summary/MoodLabel
+@onready var _done: Button = $Summary/DoneButton
+@onready var _round_timer: Timer = $RoundTimer
+@onready var _flash_timer: Timer = $FlashTimer
+
+var _pair: Array = []
+var _round: int = 0
+## Which cat forgot (0 or 1), and which cat is being remembered.
+var _forgetful: int = 0
+var _remembered: int = 1
+## This round's question, from DateQuestions.make_question().
+var _q: Dictionary = {}
+## The like asked about each cat last time, so it is not asked again.
+var _last_asked: Array[StringName] = [&"", &""]
+## How many answers were right, and how much each cat's mood moved in
+## total (on the 0-to-1 scale), for the "All done!" page.
+var _right_count: int = 0
+var _mood_change: Array[float] = [0.0, 0.0]
+## "intro", "asking", "flash" or "done".
+var _step: String = ""
+var _standalone: bool = false
+
+
+func _ready() -> void:
+	_start.pressed.connect(_on_start)
+	_done.pressed.connect(_on_done)
+	_round_timer.wait_time = SECONDS_PER_ROUND
+	_round_timer.timeout.connect(_on_time_up)
+	_flash_timer.wait_time = FLASH_SECONDS
+	_flash_timer.timeout.connect(_on_flash_done)
+
+	# Three answer tiles, made once and filled again every round.
+	for i in 3:
+		var tile := TILE.instantiate()
+		# Slightly smaller text than the restaurant, so long likes like
+		# "Sunny windows" fit without making the tile (and the row) wider.
+		tile.add_theme_font_size_override("font_size", 18)
+		_tiles.add_child(tile)
+		tile.tile_pressed.connect(_on_tile_pressed)
+
+	# Run on its own with F6: start ourselves and print the signals.
+	if get_tree().current_scene == self:
+		_standalone = true
+		scored.connect(func(cat_index: int, delta: float) -> void:
+			print("scored(%d, %+.2f)" % [cat_index, delta]))
+		finished.connect(func() -> void: print("finished()"))
+		var test_pair: Array = []
+		for path in TEST_PAIR:
+			test_pair.append(load(path))
+		begin(test_pair)
+
+
+## Starts the minigame. Called by the date screen. It opens on the intro;
+## the first round starts when the player presses Start.
+func begin(pair: Array) -> void:
+	_pair = pair
+	_round = 0
+	_last_asked = [&"", &""]
+	_right_count = 0
+	_mood_change = [0.0, 0.0]
+	_step = "intro"
+	_intro.visible = true
+	for part in [_info, _cats, _question, _tiles, _summary]:
+		part.visible = false
+	for i in 2:
+		if i < _pair.size() and _pair[i] != null:
+			_cat_pictures[i].texture = _pair[i].get_body()
+
+
+## The Gentle hint perk: takes away one wrong tile in this round. The perks
+## issue (#24) adds the button and the count, and only calls this.
+func use_perk() -> void:
+	if _step != "asking":
+		return
+	for tile in _tiles.get_children():
+		if tile.id != String(_q["correct"]) and not tile.disabled:
+			# Hidden but still taking its place, so the other tiles stay put.
+			tile.disabled = true
+			tile.modulate.a = 0.0
+			return
+
+
+func _on_start() -> void:
+	_intro.visible = false
+	_info.visible = true
+	_cats.visible = true
+	_question.visible = true
+	_tiles.visible = true
+	_start_round()
+
+
+func _start_round() -> void:
+	_round += 1
+	_round_label.text = "Round %d of %d" % [_round, ROUNDS]
+
+	# The cats take turns: round 1 cat 0 forgets, round 2 cat 1, and so on.
+	_forgetful = (_round - 1) % 2
+	_remembered = 1 - _forgetful
+	_q = DateQuestions.make_question(_pair[_forgetful], _pair[_remembered], _last_asked[_remembered])
+	_last_asked[_remembered] = _q["correct"]
+
+	# Only the forgetful cat has the "?" bubble.
+	for i in 2:
+		_bubbles[i].visible = i == _forgetful
+	_bubble_texts[_forgetful].text = "?\nWhat does %s like again?" % _cat_name(_remembered)
+	_question.text = _q["text"]
+
+	var options: Array = _q["options"]
+	for i in options.size():
+		var tile = _tiles.get_child(i)
+		var like := String(options[i])
+		# "quiet places" shows as "Quiet places": only the first letter big.
+		var label := like.left(1).to_upper() + like.substr(1)
+		tile.setup(like, label, Art.tex(LIKE_ICON_PATH % like.replace(" ", "_"), LIKE_ICON_SIZE))
+		tile.clear_result()
+		tile.set_selected(false)
+		tile.disabled = false
+		tile.modulate.a = 1.0
+
+	_step = "asking"
+	_round_timer.start()
+
+
+func _process(_delta: float) -> void:
+	if _step == "asking":
+		# ceil: 9.2 seconds left shows as "10 s", never "0 s" too early.
+		_time_label.text = "%d s" % ceili(_round_timer.time_left)
+
+
+func _on_tile_pressed(like: String) -> void:
+	if _step == "asking":
+		_answer(like)
+
+
+func _on_time_up() -> void:
+	if _step == "asking":
+		_answer("")   # No answer: counts as wrong.
+
+
+## Scores the answer and flashes it: the right tile green, a wrong pick red.
+## An empty [param like] means the time ran out.
+func _answer(like: String) -> void:
+	_step = "flash"
+	_round_timer.stop()
+	var right := like == String(_q["correct"])
+	var delta := RIGHT_DELTA if right else WRONG_DELTA
+	scored.emit(_remembered, delta)
+	_mood_change[_remembered] += delta
+	if right:
+		_right_count += 1
+
+	for tile in _tiles.get_children():
+		tile.disabled = true   # No more clicks until the next round.
+		if tile.id == String(_q["correct"]):
+			tile.show_result(RIGHT_COLOR)
+		elif tile.id == like:
+			tile.show_result(WRONG_COLOR)
+
+	if right:
+		_time_label.text = "Right! %s +%d%%" % [_cat_name(_remembered), roundi(RIGHT_DELTA * 100.0)]
+	elif like == "":
+		_time_label.text = "Time's up! %s -%d%%" % [_cat_name(_remembered), roundi(-WRONG_DELTA * 100.0)]
+	else:
+		_time_label.text = "Not quite! %s -%d%%" % [_cat_name(_remembered), roundi(-WRONG_DELTA * 100.0)]
+	_flash_timer.start()
+
+
+func _on_flash_done() -> void:
+	if _round < ROUNDS:
+		_start_round()
+	else:
+		_show_summary()
+
+
+## The "All done!" page: how many were right, and each cat's mood change,
+## e.g. "Mochi +10%   Biscuit -20%". The cats stay on the board.
+func _show_summary() -> void:
+	_step = "done"
+	_info.visible = false
+	_question.visible = false
+	_tiles.visible = false
+	for bubble in _bubbles:
+		bubble.visible = false
+	_score_label.text = "You got %d of %d right!" % [_right_count, ROUNDS]
+	_mood_label.text = "Mood:  %s %+d%%     %s %+d%%" % [
+		_cat_name(0), roundi(_mood_change[0] * 100.0),
+		_cat_name(1), roundi(_mood_change[1] * 100.0),
+	]
+	_done.disabled = false
+	_summary.visible = true
+
+
+func _on_done() -> void:
+	_done.disabled = true
+	finished.emit()
+
+
+## Test key for the Gentle hint perk. Only works when run on its own (F6),
+## so it can never be used in the real game.
+func _unhandled_input(event: InputEvent) -> void:
+	if _standalone and event is InputEventKey and event.pressed \
+			and not event.echo and event.keycode == KEY_H:
+		print("Test: Gentle hint used")
+		use_perk()
+
+
+## The name of cat 0 or 1, or "Cat 1" / "Cat 2" if there is no pair.
+func _cat_name(index: int) -> String:
+	if index < _pair.size() and _pair[index] != null:
+		return _pair[index].display_name
+	return "Cat %d" % (index + 1)
