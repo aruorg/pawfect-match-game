@@ -1,6 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/cat_row.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/lock_icon.gd" id="2_lock"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_plain"]
 
@@ -94,6 +95,14 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.3, 0.5, 1)
 theme_override_font_sizes/font_size = 26
 text = "♥"
+
+[node name="Lock" type="Control" parent="Content/Texts/NameLine"]
+visible = false
+custom_minimum_size = Vector2(20, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2_lock")
 
 [node name="Status" type="Label" parent="Content/Texts"]
 layout_mode = 2
