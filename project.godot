@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameState="*uid://o865jo0xr3jv"
 Art="*uid://bcds2et3f0gna"
+Router="*res://scripts/router.gd"
 
 [display]
 

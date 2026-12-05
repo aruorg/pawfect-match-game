@@ -1,56 +1,39 @@
 extends Control
-## Studio hub screen: shows the cats in their rooms and leads to the cat picker.
+## Stub hub. Issue #19 turns this into the scrollable cat menu with the
+## profile panel and the shop. For now it lists the cats and starts a pair,
+## which is enough to prove GameState loaded all eight.
 
-## How big each cat is drawn in the studio, in pixels (width, height).
-const CAT_SIZE := Vector2(135, 144)
-
-## Where each cat stands, by cat name. The numbers are the top-left corner
-## of the cat's picture (x from the left edge, y from the top edge).
-const CAT_POSITIONS := {
-	"Pepper": Vector2(495, 419),
-	"Mochi": Vector2(1050, 419),
-	"Biscuit": Vector2(780, 713),
-}
-
-# "@onready" fetches these nodes from the scene once the screen has loaded.
-@onready var cats_layer: Control = $Cats
-@onready var treats_label: Label = $TreatsLabel
-@onready var xp_label: Label = $XpLabel
+@onready var _info: Label = $Panel/Info
+@onready var _pair: Button = $Panel/Buttons/Pair
 
 
 func _ready() -> void:
-	treats_label.text = "Treats: %d" % GameState.treats
-	xp_label.text = "Level %d (XP %d)" % [GameState.get_level(), GameState.xp]
-
-	# Go through the cat list and put each cat into the studio.
-	for cat in CatData.CATS:
-		_add_cat(cat)
+	_pair.pressed.connect(_on_pair)
+	_refresh()
 
 
-## Creates one clickable cat picture with a name tag above it.
-func _add_cat(cat: Dictionary) -> void:
-	# Skip cats that have no spot in the studio yet.
-	if not CAT_POSITIONS.has(cat["name"]):
+func _refresh() -> void:
+	var lines: Array[String] = []
+	for cat in GameState.owned:
+		var left := GameState.cooldown_left(cat)
+		if left > 0.0:
+			lines.append("%s - resting, %s left" % [cat.display_name, GameState.format_time(left)])
+		else:
+			lines.append("%s - ready" % cat.display_name)
+	lines.append("")
+	lines.append("%d cats owned, %d for sale, %d couples made." % [
+		GameState.owned.size(), GameState.for_sale.size(), GameState.couples_made,
+	])
+	_info.text = "\n".join(lines)
+
+
+func _on_pair() -> void:
+	var ready_cats: Array[CatData] = []
+	for cat in GameState.owned:
+		if GameState.is_available(cat):
+			ready_cats.append(cat)
+	if ready_cats.size() < 2:
+		_info.text = "No two cats are ready. Wait for a cooldown to run out."
 		return
-
-	var cat_button := TextureButton.new()
-	cat_button.texture_normal = load(cat["image"])
-	# These two lines let the picture shrink to CAT_SIZE without being squashed.
-	cat_button.ignore_texture_size = true
-	cat_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	cat_button.position = CAT_POSITIONS[cat["name"]]
-	cat_button.size = CAT_SIZE
-	cat_button.pressed.connect(_open_cat_picker)
-	cats_layer.add_child(cat_button)
-
-	var name_tag := Label.new()
-	name_tag.text = cat["name"]
-	name_tag.add_theme_font_size_override("font_size", 24)
-	name_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_tag.position = cat_button.position + Vector2(0, -45)
-	name_tag.size = Vector2(CAT_SIZE.x, 36)
-	cats_layer.add_child(name_tag)
-
-
-func _open_cat_picker() -> void:
-	get_tree().change_scene_to_file("res://scenes/cat_picker.tscn")
+	GameState.start_pair(ready_cats[0], ready_cats[1])
+	Router.go_to("match")

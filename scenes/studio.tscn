@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/studio.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/studio/studio_background.png" id="2_background"]
 
 [node name="Studio" type="Control"]
 layout_mode = 3
@@ -12,40 +11,37 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="."]
-layout_mode = 0
-offset_right = 1920.0
-offset_bottom = 1080.0
-texture = ExtResource("2_background")
+[node name="Panel" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = 48.0
+offset_right = -80.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
 
-[node name="Cats" type="Control" parent="."]
-layout_mode = 0
+[node name="Title" type="Label" parent="Panel"]
+layout_mode = 2
+text = "The studio"
+horizontal_alignment = 1
 
-[node name="TreatsLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 36.0
-offset_right = 342.0
-offset_bottom = 84.0
-theme_override_font_sizes/font_size = 32
-text = "Treats: 0"
+[node name="Info" type="Label" parent="Panel"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Loading cats..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
 
-[node name="XpLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 90.0
-offset_right = 342.0
-offset_bottom = 138.0
-theme_override_font_sizes/font_size = 32
-text = "XP: 0"
+[node name="Buttons" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 20
 
-[node name="CatsButton" type="Button" parent="."]
-layout_mode = 0
-offset_left = 75.0
-offset_top = 843.0
-offset_right = 285.0
-offset_bottom = 1053.0
-theme_override_font_sizes/font_size = 36
-text = "CATS"
-
-[connection signal="pressed" from="CatsButton" to="." method="_open_cat_picker"]
+[node name="Pair" type="Button" parent="Panel/Buttons"]
+layout_mode = 2
+text = "Pair the first two ready cats"
