@@ -136,8 +136,21 @@ mouse_filter = 2
 
 [node name="PerkSlot" type="Control" parent="."]
 layout_mode = 0
-offset_left = 1080.0
-offset_top = 556.0
-offset_right = 1240.0
-offset_bottom = 700.0
+offset_left = 24.0
+offset_top = 646.0
+offset_right = 204.0
+offset_bottom = 704.0
 mouse_filter = 2
+
+[node name="PerkButton" type="Button" parent="PerkSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+visible = false
+theme_override_font_sizes/font_size = 22
+text = "x1"
+icon_alignment = 0
+expand_icon = true
