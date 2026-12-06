@@ -164,6 +164,9 @@ func _start_round() -> void:
 		_bubble_names[i].text = _cat_name(i)
 		if i < _pair.size() and _pair[i] != null:
 			_cat_pictures[i].texture = _pair[i].get_body()
+			# Cat 0 stands on the left and looks right; cat 1 the other way, so
+			# the two look at each other whichever way their pictures face.
+			_cat_pictures[i].flip_h = _pair[i].flip_to_look(i == 0)
 		_bubble_texts[i].text = "%s and %s, please!" % [_orders[i][0], _orders[i][1]]
 		_picks[i] = []
 

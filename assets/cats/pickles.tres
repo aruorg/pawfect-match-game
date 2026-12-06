@@ -11,3 +11,4 @@ personality = "Chatty gossip"
 traits = Array[StringName]([&"Lazy", &"Chatty", &"Messy"])
 likes = Array[StringName]([&"shrimp", &"loud music"])
 willingness = 0.35
+faces = "left"

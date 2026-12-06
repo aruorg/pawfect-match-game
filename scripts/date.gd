@@ -187,6 +187,9 @@ func _ready() -> void:
 	for i in 2:
 		var cat: CatData = GameState.pair[i]
 		_cats[i].texture = cat.get_body()
+		# Cat 0 stands on the left and looks right; cat 1 the other way, so
+		# the two look at each other whichever way their pictures face.
+		_cats[i].flip_h = cat.flip_to_look(i == 0)
 		_bars[i].setup(cat)
 		_bubbles[i].visible = false
 	_refresh_bars()
