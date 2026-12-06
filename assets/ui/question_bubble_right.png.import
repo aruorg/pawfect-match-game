@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqgksnnv72ymu"
-path="res://.godot/imported/trait_chatty.png-3af7cc5c74cd0ddaf8c7b1374429301b.ctex"
+uid="uid://b7w7x0f1is5qu"
+path="res://.godot/imported/question_bubble_right.png-6e8daac695c1a49c1025e5608a37b33e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/trait_chatty.png"
-dest_files=["res://.godot/imported/trait_chatty.png-3af7cc5c74cd0ddaf8c7b1374429301b.ctex"]
+source_file="res://assets/ui/question_bubble_right.png"
+dest_files=["res://.godot/imported/question_bubble_right.png-6e8daac695c1a49c1025e5608a37b33e.ctex"]
 
 [params]
 

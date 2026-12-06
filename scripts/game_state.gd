@@ -59,6 +59,9 @@ var cooldown_until: Dictionary = {}      ## cat id -> seconds on the game clock
 var perks: Dictionary = {}               ## perk id -> how many the player owns
 var couples_made: int = 0
 var dates_played: int = 0
+## The How to play pages open by themselves the first time the player
+## presses Play, and never again in the same run.
+var seen_how_to_play: bool = false
 
 # --- The pair currently out on dates ----------------------------------------
 
@@ -82,6 +85,7 @@ func reset() -> void:
 	perks = {}
 	couples_made = 0
 	dates_played = 0
+	seen_how_to_play = false
 	clear_pair()
 	for cat_id in CAT_PATHS:
 		var cat: CatData = load(CAT_PATHS[cat_id])

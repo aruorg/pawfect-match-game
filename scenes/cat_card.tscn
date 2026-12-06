@@ -36,7 +36,7 @@ autowrap_mode = 3
 
 [node name="Traits" type="HBoxContainer" parent="Margin/Rows"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="LikesLabel" type="Label" parent="Margin/Rows"]
 layout_mode = 2
@@ -53,6 +53,13 @@ text = "Willingness 0%"
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 show_percentage = false
+
+[node name="WillingnessNote" type="Label" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.46, 0.32, 0.42, 1)
+theme_override_font_sizes/font_size = 15
+text = "What willingness means"
+autowrap_mode = 3
 
 [node name="Spacer" type="Control" parent="Margin/Rows"]
 layout_mode = 2

@@ -64,21 +64,79 @@ const DEBUG_FORCE_MOOD := -1.0
 ## {me} becomes the speaker's name and {them} the other cat's, so the same
 ## line works for any pair. Replace these freely: nothing reads them but the
 ## talk phase below.
+## What the two cats say before the minigame, as {me} (the cat speaking)
+## and {them} (the other one).
+##
+## Each place holds SEVERAL conversations and one is picked at random when
+## the date starts, so a player who sends three pairs to the cafe does not
+## sit through the same script three times. Add another conversation by
+## adding another list of three lines - nothing else has to change.
 const TALK := [
 	[  # Cafe: they have just met.
-		{"who": 0, "text": "Hi {them}. I am {me}. I got us the table by the window."},
-		{"who": 1, "text": "Thank you {them}! I have never done this before. Is it always this quiet?"},
-		{"who": 0, "text": "Only until the coffee comes. Ask me anything."},
+		[
+			{"who": 0, "text": "Hi {them}. I am {me}. I got us the table by the window."},
+			{"who": 1, "text": "Thank you {them}! I have never done this before. Is it always this quiet?"},
+			{"who": 0, "text": "Only until the coffee comes. Ask me anything."},
+		],
+		[
+			{"who": 1, "text": "You must be {them}. You are smaller than I pictured."},
+			{"who": 0, "text": "And you are louder than I pictured. I think this will be fine."},
+			{"who": 1, "text": "I already ordered for both of us. I hope you like surprises."},
+		],
+		[
+			{"who": 0, "text": "Sorry I am late, {them}. I sat at the wrong table first."},
+			{"who": 1, "text": "I know. I watched the whole thing."},
+			{"who": 0, "text": "...let us start again. Hello. I am {me}."},
+		],
+		[
+			{"who": 1, "text": "So, {them}. The matchmaker says we are a good idea."},
+			{"who": 0, "text": "The matchmaker is a student. We are the homework."},
+			{"who": 1, "text": "Then let us be a good grade."},
+		],
 	],
 	[  # Park: they are getting comfortable.
-		{"who": 1, "text": "You came back, {them}! I brought my favourite toy mouse."},
-		{"who": 0, "text": "Then we had better catch it together."},
-		{"who": 1, "text": "Last one to the grass is a wet kitten."},
+		[
+			{"who": 1, "text": "You came back, {them}! I brought my favourite toy mouse."},
+			{"who": 0, "text": "Then we had better catch it together."},
+			{"who": 1, "text": "Last one to the grass is a wet kitten."},
+		],
+		[
+			{"who": 0, "text": "I have not been out here since I was a kitten, {them}."},
+			{"who": 1, "text": "It has not changed. Still grass. Still birds that cheat."},
+			{"who": 0, "text": "Then nothing has been lost. Show me the mouse."},
+		],
+		[
+			{"who": 1, "text": "Careful, {them}, the grass is damp."},
+			{"who": 0, "text": "I noticed. My paws noticed first."},
+			{"who": 1, "text": "Sit on the blanket with me, then. I saved you the dry half."},
+		],
+		[
+			{"who": 0, "text": "{them}, be honest. Are you any good at chasing things?"},
+			{"who": 1, "text": "Dreadful. But I am very fast at looking like I tried."},
+			{"who": 0, "text": "Perfect. Nobody will know but us."},
+		],
 	],
-	[  # Restaurant: this one decides it.
-		{"who": 0, "text": "{them}, this place has real tablecloths. I think that means it is serious."},
-		{"who": 1, "text": "Then let us order properly. No sharing one bowl tonight."},
-		{"who": 0, "text": "No promises, {them}."},
+	[  # Seafood restaurant: this one decides it.
+		[
+			{"who": 0, "text": "{them}, there are fish in the walls. Actual fish."},
+			{"who": 1, "text": "Do not stare at them. We are guests."},
+			{"who": 0, "text": "I am not staring. I am planning."},
+		],
+		[
+			{"who": 1, "text": "This is the nicest place I have been, {them}. Do not let me knock anything over."},
+			{"who": 0, "text": "I will catch it. Order whatever you like."},
+			{"who": 1, "text": "Careful. I take that kind of thing seriously."},
+		],
+		[
+			{"who": 0, "text": "Third date, {them}. People say that means something."},
+			{"who": 1, "text": "People say a lot of things. What do you say?"},
+			{"who": 0, "text": "I say let us get through dinner and find out."},
+		],
+		[
+			{"who": 1, "text": "The tank is enormous, {them}. I could watch it all night."},
+			{"who": 0, "text": "You could. But then you would miss me."},
+			{"who": 1, "text": "...fair. The fish can wait."},
+		],
 	],
 ]
 
@@ -126,7 +184,8 @@ func _ready() -> void:
 	_refresh_perk()   # Hidden until the minigame is actually running.
 
 	_talk.gui_input.connect(_on_talk_input)
-	_lines = TALK[_place]
+	# A different conversation each time a pair comes to this place.
+	_lines = TALK[_place].pick_random()
 	_show_next_line()
 
 

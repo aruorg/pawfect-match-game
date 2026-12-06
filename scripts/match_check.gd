@@ -27,8 +27,11 @@ const DOT_ON := Color(0.851, 0.31, 0.561)       ## Filled: a trait they share.
 const DOT_OFF := Color(1, 1, 1)                 ## Empty: a trait they clash on.
 const DOT_EDGE := Color(0.557, 0.165, 0.388)
 
-const NOTE_SECOND_CHANCE := "They'll get a second chance if the first date goes badly."
-const NOTE_NO_SECOND_CHANCE := "If the first date fails, the pair ends."
+## Both notes explain what willingness is, not just what it does here: this
+## screen is the first place a player meets the number. %d is filled in with
+## GameState.RESCUE_WILLINGNESS_PERCENT so the text cannot drift from the rule.
+const NOTE_SECOND_CHANCE := "How ready they are to forgive a bad first date. Over %d%%, so a bad first date will not end this pair."
+const NOTE_NO_SECOND_CHANCE := "How ready they are to forgive a bad first date. Not over %d%%, so a bad first date ends this pair."
 
 @onready var _title: Label = $Title
 @onready var _left_card: PanelContainer = $LeftCard
@@ -78,9 +81,9 @@ func _ready() -> void:
 
 	_willingness.text = "Average willingness %d%%" % GameState.willingness_percent(a, b)
 	if GameState.survives_failed_first_date(a, b):
-		_note.text = NOTE_SECOND_CHANCE
+		_note.text = NOTE_SECOND_CHANCE % GameState.RESCUE_WILLINGNESS_PERCENT
 	else:
-		_note.text = NOTE_NO_SECOND_CHANCE
+		_note.text = NOTE_NO_SECOND_CHANCE % GameState.RESCUE_WILLINGNESS_PERCENT
 
 
 ## The sentence in words, for example:

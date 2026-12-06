@@ -24,6 +24,7 @@ var cat: CatData
 @onready var _likes: Label = $Margin/Rows/LikesLabel
 @onready var _willingness_label: Label = $Margin/Rows/WillingnessLabel
 @onready var _willingness_bar: ProgressBar = $Margin/Rows/WillingnessBar
+@onready var _willingness_note: Label = $Margin/Rows/WillingnessNote
 @onready var _select: Button = $Margin/Rows/SelectButton
 
 
@@ -59,6 +60,12 @@ func setup(new_cat: CatData) -> void:
 	var percent := roundi(cat.willingness * 100.0)
 	_willingness_label.text = "Willingness %d%%" % percent
 	_willingness_bar.value = percent
+	# Spelled out on the card, because a bare percentage tells a first-time
+	# player nothing about what it is for.
+	_willingness_note.text = (
+		"How ready %s is to forgive a bad first date. Over %d%% average and the pair carries on anyway."
+		% [cat.display_name, GameState.RESCUE_WILLINGNESS_PERCENT]
+	)
 
 
 ## Shows or hides the round portrait at the top. The hub hides it, because

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmw7efnpnpir4"
-path="res://.godot/imported/trait_energetic.png-773542d45b765fba4f4d28514f93ae30.ctex"
+uid="uid://bsq4pjplmmbj7"
+path="res://.godot/imported/sound_off_flat.png-c7c71f874d501e6a0bae37d13491e110.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/trait_energetic.png"
-dest_files=["res://.godot/imported/trait_energetic.png-773542d45b765fba4f4d28514f93ae30.ctex"]
+source_file="res://assets/ui/sound_off_flat.png"
+dest_files=["res://.godot/imported/sound_off_flat.png-c7c71f874d501e6a0bae37d13491e110.ctex"]
 
 [params]
 

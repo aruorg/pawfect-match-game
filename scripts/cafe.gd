@@ -40,6 +40,43 @@ const FLASH_SECONDS := 1.5
 const RIGHT_COLOR := Color(0.55, 0.82, 0.5)
 const WRONG_COLOR := Color(0.93, 0.42, 0.42)
 
+## The round is written as a conversation: the forgetful cat gropes for the
+## answer, the player picks what they say, and the other cat answers back.
+## A few lines each so four rounds do not read the same way twice.
+const ASK_LINES := [
+	"Wait... what is it you like again, {them}?",
+	"Hm. {them}, remind me what you are into?",
+	"I know this one. {them}, you love...?",
+	"Don't tell me. {them} likes...?",
+	"This is embarrassing. {them}, help me out?",
+	"It was on the tip of my tongue. {them} is mad about...?",
+	"Right, {them}. Your favourite thing in the world is...?",
+]
+const SAY_LINE := "You love {like}, right?"
+const SAY_NOTHING := "...I have got nothing."
+const REPLY_RIGHT := [
+	"Yes! You remembered.",
+	"That's the one. Good memory.",
+	"See, you do listen.",
+	"Exactly right. I am impressed.",
+	"How did you know that?",
+	"Correct. You are better at this than you look.",
+]
+const REPLY_WRONG := [
+	"That is not me at all.",
+	"Not even close, {me}.",
+	"Were you listening at all?",
+	"You are thinking of somebody else, {me}.",
+	"No. But thank you for trying.",
+	"Absolutely not. Try again next time.",
+]
+const REPLY_SILENCE := [
+	"...you have no idea, do you.",
+	"Take your time. Or don't.",
+	"We are just going to sit here, then.",
+	"I will pretend that was a thoughtful pause.",
+]
+
 ## Like icons: res://assets/tiles/like_fish.png, like_quiet_places.png and
 ## so on (spaces become _). Until a file exists, Art.tex() shows magenta.
 const LIKE_ICON_PATH := "res://assets/tiles/like_%s.png"
@@ -164,11 +201,14 @@ func _start_round() -> void:
 	_q = DateQuestions.make_question(_pair[_forgetful], _pair[_remembered], _last_asked[_remembered])
 	_last_asked[_remembered] = _q["correct"]
 
-	# Only the forgetful cat has the "?" bubble.
+	# The forgetful cat speaks first; the other one only answers once the
+	# player has picked, so the two bubbles read in order.
 	for i in 2:
 		_bubbles[i].visible = i == _forgetful
-	_bubble_texts[_forgetful].text = "?\nWhat does %s like again?" % _cat_name(_remembered)
-	_question.text = _q["text"]
+	_bubble_texts[_forgetful].text = ASK_LINES.pick_random().format({
+		"them": _cat_name(_remembered),
+	})
+	_question.text = "Pick what %s says" % _cat_name(_forgetful)
 
 	var options: Array = _q["options"]
 	for i in options.size():
@@ -220,6 +260,18 @@ func _answer(like: String) -> void:
 			tile.show_result(RIGHT_COLOR)
 		elif tile.id == like:
 			tile.show_result(WRONG_COLOR)
+
+	# Put the chosen answer in the forgetful cat's mouth, then let the other
+	# cat answer it. That turn-taking is the whole point of the round.
+	if like == "":
+		_bubble_texts[_forgetful].text = SAY_NOTHING
+	else:
+		_bubble_texts[_forgetful].text = SAY_LINE.format({"like": like})
+	var reply: Array = REPLY_RIGHT if right else (REPLY_SILENCE if like == "" else REPLY_WRONG)
+	_bubbles[_remembered].visible = true
+	_bubble_texts[_remembered].text = reply.pick_random().format({
+		"me": _cat_name(_forgetful),
+	})
 
 	if right:
 		_time_label.text = "Right! %s +%d%%" % [_cat_name(_remembered), roundi(RIGHT_DELTA * 100.0)]
