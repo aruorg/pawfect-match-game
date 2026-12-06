@@ -18,7 +18,10 @@ var cat: CatData
 ## portrait art (560 x 440), so nothing important is cut off.
 @onready var _portrait: TextureRect = $Content/Frame/Portrait
 @onready var _name: Label = $Content/Texts/NameLine/Name
-@onready var _heart: Label = $Content/Texts/NameLine/Heart
+## The heart picture (assets/ui/heart.png) next to a picked cat's name. A
+## picture, not the ♥ symbol: the game's fonts don't have ♥, so the web
+## version would show an empty box.
+@onready var _heart: TextureRect = $Content/Texts/NameLine/Heart
 @onready var _lock: Control = $Content/Texts/NameLine/Lock
 @onready var _status: Label = $Content/Texts/Status
 @onready var _line: ColorRect = $Line
