@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://buxe7qf2ouaol"
-path="res://.godot/imported/Poppins-Medium.ttf-0b46bb77cb68ff0be6f7dcf036b1ce8e.fontdata"
+path="res://.godot/imported/poppins_medium.ttf-bdc5ce007f840c9682ec62c3c0a71ed1.fontdata"
 
 [deps]
 
-source_file="res://assets/ui/fonts/Poppins-Medium.ttf"
-dest_files=["res://.godot/imported/Poppins-Medium.ttf-0b46bb77cb68ff0be6f7dcf036b1ce8e.fontdata"]
+source_file="res://assets/ui/fonts/poppins_medium.ttf"
+dest_files=["res://.godot/imported/poppins_medium.ttf-bdc5ce007f840c9682ec62c3c0a71ed1.fontdata"]
 
 [params]
 
