@@ -7,8 +7,11 @@ extends Control
 
 func _ready() -> void:
 	_again.pressed.connect(_on_again)
-	_info.text = "%d couples made over %d dates." % [
-		GameState.couples_made, GameState.dates_played,
+	var couples := GameState.couples_made
+	var dates := GameState.dates_played
+	_info.text = "%d %s made over %d %s." % [
+		couples, "couple" if couples == 1 else "couples",
+		dates, "date" if dates == 1 else "dates",
 	]
 
 

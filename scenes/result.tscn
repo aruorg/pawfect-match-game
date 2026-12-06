@@ -28,17 +28,17 @@ color = Color(0.98, 0.83, 0.88, 1)
 
 [node name="Panel" type="VBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 56.0
-offset_right = 1040.0
-offset_bottom = 680.0
-theme_override_constants/separation = 18
+offset_left = 220.0
+offset_top = 40.0
+offset_right = 1060.0
+offset_bottom = 700.0
+theme_override_constants/separation = 14
 
 [node name="Headline" type="Label" parent="Panel"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
 theme_override_fonts/font = SubResource("FontVariation_bold")
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 38
 text = "Great date!"
 horizontal_alignment = 1
 
@@ -64,7 +64,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Picture" type="TextureRect" parent="Panel/Cats/A"]
-custom_minimum_size = Vector2(260, 200)
+custom_minimum_size = Vector2(220, 170)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -82,7 +82,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Picture" type="TextureRect" parent="Panel/Cats/B"]
-custom_minimum_size = Vector2(260, 200)
+custom_minimum_size = Vector2(220, 170)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -114,6 +114,16 @@ theme_override_font_sizes/font_size = 30
 text = "+0 treats"
 vertical_alignment = 1
 
+[node name="Reason" type="Label" parent="Panel"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_font_sizes/font_size = 20
+text = "..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
 [node name="Spacer" type="Control" parent="Panel"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -121,6 +131,13 @@ size_flags_vertical = 3
 [node name="ContinueRow" type="HBoxContainer" parent="Panel"]
 layout_mode = 2
 alignment = 1
+theme_override_constants/separation = 24
+
+[node name="SweetTalk" type="Button" parent="Panel/ContinueRow"]
+custom_minimum_size = Vector2(300, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Use Sweet talk"
 
 [node name="Continue" type="Button" parent="Panel/ContinueRow"]
 custom_minimum_size = Vector2(320, 64)
