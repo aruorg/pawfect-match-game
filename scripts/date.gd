@@ -36,14 +36,6 @@ const PLACES := [
 
 const BACKGROUND_SIZE := Vector2i(1920, 1080)
 
-## Where the two cats stand while a "keeps_cats" minigame is running. Their
-## talk spots are too low and too wide: the park's mouse bar runs across
-## y 550-650, so the pair moves up and shrinks to watch from the sides.
-const WATCHING_RECTS := [
-	Rect2(70.0, 190.0, 250.0, 320.0),
-	Rect2(960.0, 190.0, 250.0, 320.0),
-]
-
 ## The perk that belongs to each place, in the same order as PLACES. Only
 ## this one is offered here, and only while its own minigame is running.
 const PERKS := [&"gentle_hint", &"dizzy_mouse", &"second_glance"]
@@ -250,8 +242,10 @@ func _start_minigame() -> void:
 		for i in 2:
 			_bubbles[i].visible = false
 			_cats[i].modulate = Color(1, 1, 1)
-			_cats[i].position = WATCHING_RECTS[i].position
-			_cats[i].size = WATCHING_RECTS[i].size
+		# The cats stay where they sat while talking. Move the talk layer
+		# behind the minigame, so the minigame (the park's mouse bar) is
+		# drawn on top of the cats instead of the cats moving out of its way.
+		move_child(_talk, _host.get_index())
 
 	var packed: PackedScene = load(PLACES[_place]["scene"])
 	if packed == null:
