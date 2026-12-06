@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/match_check.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/lofi_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/cat_card.tscn" id="3_card"]
+[ext_resource type="Script" path="res://scripts/heart_pattern.gd" id="9_hearts"]
 
 [sub_resource type="FontVariation" id="FontVariation_bold"]
 variation_embolden = 0.8
@@ -26,6 +27,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.98, 0.83, 0.88, 1)
+script = ExtResource("9_hearts")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 0
