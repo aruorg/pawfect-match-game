@@ -169,6 +169,9 @@ func begin(pair: Array) -> void:
 	for i in 2:
 		if i < _pair.size() and _pair[i] != null:
 			_cat_pictures[i].texture = _pair[i].get_body()
+			# Cat 0 stands on the left and looks right; cat 1 the other way, so
+			# the two look at each other whichever way their pictures face.
+			_cat_pictures[i].flip_h = _pair[i].flip_to_look(i == 0)
 	_fill_notes()
 
 

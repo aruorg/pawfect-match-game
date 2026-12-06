@@ -81,7 +81,6 @@ offset_bottom = 700.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-flip_h = true
 
 [node name="BubbleA" parent="Talk" instance=ExtResource("4_bubble")]
 layout_mode = 0

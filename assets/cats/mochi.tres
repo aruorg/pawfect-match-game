@@ -11,3 +11,4 @@ personality = "Calm, loves long naps"
 traits = Array[StringName]([&"Lazy", &"Shy", &"Tidy"])
 likes = Array[StringName]([&"fish", &"quiet places"])
 willingness = 0.7
+faces = "right"

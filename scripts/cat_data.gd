@@ -40,6 +40,21 @@ const PORTRAIT_SIZE := Vector2i(560, 440)
 @export var body: Texture2D
 @export var portrait: Texture2D
 
+## Which way the cat looks in its body picture: "left" or "right". When two
+## cats are on screen together, each one is flipped if needed so they look
+## at each other (see flip_to_look). Change this when a new picture arrives.
+@export_enum("left", "right") var faces: String = "left"
+
+
+## Whether the body picture must be mirrored (TextureRect.flip_h) so the
+## cat looks the way we want.
+## [param look_right]: true for the cat on the LEFT side of the screen (it
+## looks right, towards the middle), false for the cat on the right side.
+func flip_to_look(look_right: bool) -> bool:
+	var faces_right := faces == "right"
+	# Flip only when the picture looks the other way than we want.
+	return faces_right != look_right
+
 
 ## Full-body picture, for the date screens and the hub list.
 func get_body() -> Texture2D:

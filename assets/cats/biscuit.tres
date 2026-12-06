@@ -11,3 +11,4 @@ personality = "Playful show-off"
 traits = Array[StringName]([&"Energetic", &"Chatty", &"Messy"])
 likes = Array[StringName]([&"fish", &"loud music"])
 willingness = 0.4
+faces = "right"
