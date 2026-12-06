@@ -54,6 +54,7 @@ text = "Pawfect serve"
 horizontal_alignment = 1
 
 [node name="Explain" type="Label" parent="Intro"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Pay attention to what the cats order, and choose the right order from the menu."
@@ -125,6 +126,7 @@ text = "Cat"
 horizontal_alignment = 1
 
 [node name="Order" type="Label" parent="Bubbles/BubbleA/Margin/Rows"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Fish and Milk, please!"
@@ -158,6 +160,7 @@ text = "Cat"
 horizontal_alignment = 1
 
 [node name="Order" type="Label" parent="Bubbles/BubbleB/Margin/Rows"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "Egg and Crab, please!"
@@ -190,6 +193,7 @@ offset_bottom = 610.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+flip_h = true
 
 [node name="OkButton" type="Button" parent="."]
 layout_mode = 0

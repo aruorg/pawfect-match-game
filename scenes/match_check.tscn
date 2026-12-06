@@ -75,6 +75,7 @@ alignment = 1
 theme_override_constants/separation = 14
 
 [node name="Sentence" type="Label" parent="Middle"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "They agree on ..."
@@ -105,8 +106,8 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Spacer" type="Control" parent="Middle"]
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
-size_flags_vertical = 3
 
 [node name="Willingness" type="Label" parent="Middle"]
 layout_mode = 2
@@ -116,6 +117,7 @@ text = "Average willingness 0%"
 horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="Middle"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.26, 0.36, 1)
 theme_override_font_sizes/font_size = 17

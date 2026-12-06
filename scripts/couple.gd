@@ -41,11 +41,11 @@ func _ready() -> void:
 	# player has no reason to know what "1 of 3" is counting.
 	var left := GameState.COUPLES_TO_WIN - GameState.couples_made
 	if left > 0:
-		_subtitle.text = "They are moving in together. %d more %s and you graduate." % [
+		_subtitle.text = "They are officially dating. %d more %s and you graduate." % [
 			left, "match" if left == 1 else "matches",
 		]
 	else:
-		_subtitle.text = "They are moving in together - and that is your final assignment done."
+		_subtitle.text = "They are officially dating - and that is your final assignment done."
 
 	_continue.text = "See how it ended" if GameState.has_won() else "Back to the studio"
 

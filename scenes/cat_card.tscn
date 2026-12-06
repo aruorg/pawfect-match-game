@@ -15,10 +15,10 @@ theme_override_constants/margin_bottom = 20
 
 [node name="Rows" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Portrait" type="TextureRect" parent="Margin/Rows"]
-custom_minimum_size = Vector2(0, 140)
+custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -38,11 +38,15 @@ autowrap_mode = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="LikesLabel" type="Label" parent="Margin/Rows"]
+[node name="LikesTitle" type="Label" parent="Margin/Rows"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "Likes: thing, thing"
-autowrap_mode = 3
+theme_override_colors/font_color = Color(0.46, 0.32, 0.42, 1)
+theme_override_font_sizes/font_size = 15
+text = "Likes"
+
+[node name="Likes" type="HBoxContainer" parent="Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 12
 
 [node name="WillingnessLabel" type="Label" parent="Margin/Rows"]
 layout_mode = 2
@@ -55,6 +59,7 @@ layout_mode = 2
 show_percentage = false
 
 [node name="WillingnessNote" type="Label" parent="Margin/Rows"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.46, 0.32, 0.42, 1)
 theme_override_font_sizes/font_size = 15

@@ -14,6 +14,16 @@ signal select_pressed(cat: CatData)
 
 const TRAIT_PILL := preload("res://scenes/trait_pill.tscn")
 
+## Same picture and naming as the cafe tiles, so a like looks the same
+## wherever the player meets it. A space in the id is an underscore in the
+## file name: "quiet places" -> like_quiet_places.png.
+const LIKE_ICON_PATH := "res://assets/tiles/like_%s.png"
+const LIKE_ICON_SIZE := Vector2i(96, 96)
+## Two of these sit side by side in a 320-wide card, so the box is small -
+## but the artwork has transparent padding inside its square, so the glyph
+## itself comes out noticeably smaller than the box.
+const LIKE_ICON_SHOWN := Vector2(40, 40)
+
 ## The cat this card is showing.
 var cat: CatData
 
@@ -21,7 +31,7 @@ var cat: CatData
 @onready var _name: Label = $Margin/Rows/NameLabel
 @onready var _personality: Label = $Margin/Rows/PersonalityLabel
 @onready var _traits: HBoxContainer = $Margin/Rows/Traits
-@onready var _likes: Label = $Margin/Rows/LikesLabel
+@onready var _likes: HBoxContainer = $Margin/Rows/Likes
 @onready var _willingness_label: Label = $Margin/Rows/WillingnessLabel
 @onready var _willingness_bar: ProgressBar = $Margin/Rows/WillingnessBar
 @onready var _willingness_note: Label = $Margin/Rows/WillingnessNote
@@ -50,11 +60,13 @@ func setup(new_cat: CatData) -> void:
 		_traits.add_child(pill)
 		pill.setup(trait_name)
 
-	# join() glues the list into one text: "fish, quiet places".
-	var likes: PackedStringArray = []
+	# One picture per like, built here rather than in the scene because a
+	# cat can carry any number of them.
+	for item in _likes.get_children():
+		_likes.remove_child(item)
+		item.queue_free()
 	for like in cat.likes:
-		likes.append(String(like))
-	_likes.text = "Likes: " + ", ".join(likes)
+		_likes.add_child(_make_like(String(like)))
 
 	# Willingness is stored as 0.0 to 1.0; people read it as a percentage.
 	var percent := roundi(cat.willingness * 100.0)
@@ -62,10 +74,35 @@ func setup(new_cat: CatData) -> void:
 	_willingness_bar.value = percent
 	# Spelled out on the card, because a bare percentage tells a first-time
 	# player nothing about what it is for.
-	_willingness_note.text = (
-		"How ready %s is to forgive a bad first date. Over %d%% average and the pair carries on anyway."
-		% [cat.display_name, GameState.RESCUE_WILLINGNESS_PERCENT]
-	)
+	# Just what the number is. What it does for a particular pair is the
+	# match check's job to say, and it already does - saying it on both
+	# cards as well read as the same sentence three times over.
+	_willingness_note.text = "How ready %s is to forgive a bad first date." % cat.display_name
+
+
+## One like: its picture with the name beside it.
+func _make_like(like: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var icon := TextureRect.new()
+	icon.texture = Art.tex(LIKE_ICON_PATH % like.replace(" ", "_"), LIKE_ICON_SIZE)
+	icon.custom_minimum_size = LIKE_ICON_SHOWN
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	row.add_child(icon)
+
+	var label := Label.new()
+	# "quiet places" -> "Quiet places", the same wording as the cafe tiles.
+	label.text = like.left(1).to_upper() + like.substr(1)
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", Color(0.29, 0.16, 0.26))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row
 
 
 ## Shows or hides the round portrait at the top. The hub hides it, because

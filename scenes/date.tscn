@@ -81,6 +81,7 @@ offset_bottom = 700.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+flip_h = true
 
 [node name="BubbleA" parent="Talk" instance=ExtResource("4_bubble")]
 layout_mode = 0
@@ -124,18 +125,18 @@ mouse_filter = 2
 
 [node name="MoodA" parent="Bars" instance=ExtResource("3_mood_bar")]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 60.0
-offset_right = 324.0
-offset_bottom = 140.0
+offset_left = 102.0
+offset_top = 72.0
+offset_right = 322.0
+offset_bottom = 152.0
 mouse_filter = 2
 
 [node name="MoodB" parent="Bars" instance=ExtResource("3_mood_bar")]
 layout_mode = 0
-offset_left = 956.0
-offset_top = 60.0
-offset_right = 1256.0
-offset_bottom = 140.0
+offset_left = 958.0
+offset_top = 72.0
+offset_right = 1178.0
+offset_bottom = 152.0
 mouse_filter = 2
 
 [node name="PerkSlot" type="Control" parent="."]

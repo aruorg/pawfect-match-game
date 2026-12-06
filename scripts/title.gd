@@ -12,9 +12,9 @@ extends Control
 ## The treats counter (in main.tscn) is hidden while this screen is on
 ## show; main.gd does that.
 
-## No separate title picture was drawn, so the cafe stands in behind the
-## logo. Swap this for a title.png the day one arrives.
-const BACKGROUND_PATH := "res://assets/backgrounds/cafe.png"
+## No separate title picture was drawn, so a date background stands in
+## behind the logo. Swap this for a title.png the day one arrives.
+const BACKGROUND_PATH := "res://assets/backgrounds/park.png"
 const LOGO_PATH := "res://assets/ui/logo.png"
 const SOUND_ON_PATH := "res://assets/ui/sound_on.png"
 const SOUND_OFF_PATH := "res://assets/ui/sound_off.png"

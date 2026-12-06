@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/cafe.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/lofi_theme.tres" id="2_theme"]
@@ -14,6 +14,18 @@ corner_radius_top_left = 28
 corner_radius_top_right = 28
 corner_radius_bottom_right = 28
 corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_notes"]
+bg_color = Color(1, 0.98, 0.9, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.78, 0.66, 0.44, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 
 [sub_resource type="FontVariation" id="FontVariation_bold"]
 variation_embolden = 0.8
@@ -54,9 +66,10 @@ text = "Remind me-ow"
 horizontal_alignment = 1
 
 [node name="Explain" type="Label" parent="Intro"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-text = "One cat forgot what the other likes. Remind them by picking the right answer!"
+text = "One cat forgot what the other likes. Remind them by picking the right answer - your notes are on the table if you need them."
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -116,6 +129,7 @@ offset_bottom = 650.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+flip_h = true
 
 [node name="BubbleA" type="PanelContainer" parent="Cats"]
 layout_mode = 0
@@ -135,6 +149,7 @@ theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 8
 
 [node name="Text" type="Label" parent="Cats/BubbleA/Margin"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Wait... what is it you like again?"
@@ -160,6 +175,7 @@ theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 8
 
 [node name="Text" type="Label" parent="Cats/BubbleB/Margin"]
+theme_type_variation = &"Body"
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Wait... what is it you like again?"
@@ -236,3 +252,34 @@ one_shot = true
 
 [node name="FlashTimer" type="Timer" parent="."]
 one_shot = true
+
+[node name="Notes" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 358.0
+offset_top = 468.0
+offset_right = 922.0
+offset_bottom = 624.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_notes")
+
+[node name="Margin" type="MarginContainer" parent="Notes"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 10
+
+[node name="Rows" type="VBoxContainer" parent="Notes/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="NotesTitle" type="Label" parent="Notes/Margin/Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.4, 0.22, 1)
+theme_override_font_sizes/font_size = 15
+text = "Your notes"
+
+[node name="CatRows" type="VBoxContainer" parent="Notes/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 2

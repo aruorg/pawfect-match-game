@@ -23,6 +23,9 @@ const PLACES := [
 		"name": "Park",
 		"background": "res://assets/backgrounds/park.png",
 		"scene": "res://scenes/park.tscn",
+		# The park minigame is only a mouse and a bar: it draws no cats of
+		# its own, so the date screen keeps showing ours while it is played.
+		"keeps_cats": true,
 	},
 	{
 		"name": "Seafood restaurant",
@@ -32,6 +35,14 @@ const PLACES := [
 ]
 
 const BACKGROUND_SIZE := Vector2i(1920, 1080)
+
+## Where the two cats stand while a "keeps_cats" minigame is running. Their
+## talk spots are too low and too wide: the park's mouse bar runs across
+## y 550-650, so the pair moves up and shrinks to watch from the sides.
+const WATCHING_RECTS := [
+	Rect2(70.0, 190.0, 250.0, 320.0),
+	Rect2(960.0, 190.0, 250.0, 320.0),
+]
 
 ## The perk that belongs to each place, in the same order as PLACES. Only
 ## this one is offered here, and only while its own minigame is running.
@@ -223,7 +234,21 @@ func _show_next_line() -> void:
 # --- The minigame ----------------------------------------------------------
 
 func _start_minigame() -> void:
-	_talk.visible = false
+	# Most places draw their own pair, so the talk layer goes away whole.
+	# Where it does not, the cats stay on as scenery: the labels and bubbles
+	# are hidden one by one, and the layer stops taking clicks so the
+	# minigame underneath gets them.
+	var keeps_cats: bool = PLACES[_place].get("keeps_cats", false)
+	_talk.visible = keeps_cats
+	if keeps_cats:
+		_talk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_place_label.visible = false
+		_hint.visible = false
+		for i in 2:
+			_bubbles[i].visible = false
+			_cats[i].modulate = Color(1, 1, 1)
+			_cats[i].position = WATCHING_RECTS[i].position
+			_cats[i].size = WATCHING_RECTS[i].size
 
 	var packed: PackedScene = load(PLACES[_place]["scene"])
 	if packed == null:
