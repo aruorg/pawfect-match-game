@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/cafe.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/lofi_theme.tres" id="2_theme"]
@@ -26,6 +26,30 @@ corner_radius_top_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_flat"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 0.957, 0.918, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_flat_hover"]
+content_margin_left = 16.0
+content_margin_top = 4.0
+content_margin_right = 16.0
+content_margin_bottom = 4.0
+bg_color = Color(0.97, 0.9, 0.86, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
 
 [sub_resource type="FontVariation" id="FontVariation_bold"]
 variation_embolden = 0.8
@@ -252,13 +276,82 @@ one_shot = true
 [node name="FlashTimer" type="Timer" parent="."]
 one_shot = true
 
+[node name="NotesButton" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 540.0
+offset_top = 616.0
+offset_right = 740.0
+offset_bottom = 656.0
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_colors/font_hover_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_colors/font_pressed_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_colors/font_focus_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_colors/font_disabled_color = Color(0.35, 0.2, 0.3, 0.45)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_flat")
+theme_override_styles/hover = SubResource("StyleBoxFlat_flat_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_flat_hover")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_flat")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_focus")
+text = "Notes ▲"
+
+[node name="PeekAsk" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 420.0
+offset_top = 470.0
+offset_right = 860.0
+offset_bottom = 606.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_notes")
+
+[node name="Margin" type="MarginContainer" parent="PeekAsk"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="Rows" type="VBoxContainer" parent="PeekAsk/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Text" type="Label" parent="PeekAsk/Margin/Rows"]
+theme_type_variation = &"Body"
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "You can look at your notes once per date, for 3 seconds."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="PeekAsk/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="NotNow" type="Button" parent="PeekAsk/Margin/Rows/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Not now"
+
+[node name="Use" type="Button" parent="PeekAsk/Margin/Rows/Buttons"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Use"
+
+[node name="PeekTimer" type="Timer" parent="."]
+one_shot = true
+
 [node name="Notes" type="PanelContainer" parent="."]
 visible = false
 layout_mode = 0
 offset_left = 358.0
-offset_top = 468.0
+offset_top = 452.0
 offset_right = 922.0
-offset_bottom = 624.0
+offset_bottom = 598.0
+grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_notes")
 
