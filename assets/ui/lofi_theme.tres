@@ -1,7 +1,7 @@
 [gd_resource type="Theme" load_steps=12 format=3]
 
-[ext_resource type="FontFile" path="res://assets/ui/fonts/DarumadropOne-Regular.ttf" id="1_font"]
-[ext_resource type="FontFile" path="res://assets/ui/fonts/Poppins-Medium.ttf" id="2_body"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/daruma_drop_one.ttf" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/poppins_medium.ttf" id="2_body"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 bg_color = Color(1, 0.957, 0.918, 1)
