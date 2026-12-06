@@ -5,9 +5,9 @@ extends Control
 ## A background picture, the Pawfect Match logo, a big Play button that
 ## opens the hub, and a sound button under it.
 ##
-## The sound button only switches between "on" and "off" for now: the game
-## has no sound yet. It remembers the choice in sound_on, so whoever adds
-## sound later can read TitleScreen.sound_on (or move it to GameState).
+## The sound button turns the background music on and off (the Music
+## autoload keeps the setting, so it holds for the whole game). The music
+## is credited at the bottom of this screen, as its CC BY licence asks.
 ##
 ## The treats counter (in main.tscn) is hidden while this screen is on
 ## show; main.gd does that.
@@ -18,10 +18,6 @@ const BACKGROUND_PATH := "res://assets/backgrounds/park.png"
 const LOGO_PATH := "res://assets/ui/logo.png"
 const SOUND_ON_PATH := "res://assets/ui/sound_on.png"
 const SOUND_OFF_PATH := "res://assets/ui/sound_off.png"
-
-## "static" means there is one value shared by every title screen, so the
-## choice is kept when the player comes back to the title later.
-static var sound_on: bool = true
 
 @onready var _background: TextureRect = $Background
 @onready var _logo: TextureRect = $Logo
@@ -58,11 +54,12 @@ func _on_how_to() -> void:
 
 ## Switches the sound setting and shows the matching icon.
 func _on_sound() -> void:
-	sound_on = not sound_on
+	Music.set_enabled(not Music.enabled)
 	_show_sound()
 
 
 func _show_sound() -> void:
+	var sound_on: bool = Music.enabled
 	var path := SOUND_ON_PATH if sound_on else SOUND_OFF_PATH
 	_sound.texture_normal = Art.tex(path, Vector2i(128, 128))
 	# Muted is drawn dimmer as well as with a different icon, so a glance
