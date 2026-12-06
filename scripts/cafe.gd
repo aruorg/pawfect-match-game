@@ -98,6 +98,8 @@ const TILE := preload("res://scenes/tile_button.tscn")
 @onready var _bubble_texts: Array[Label] = [$Cats/BubbleA/Margin/Text, $Cats/BubbleB/Margin/Text]
 @onready var _question: Label = $Question
 @onready var _tiles: HBoxContainer = $Tiles
+@onready var _notes: PanelContainer = $Notes
+@onready var _notes_rows: VBoxContainer = $Notes/Margin/Rows/CatRows
 @onready var _summary: VBoxContainer = $Summary
 @onready var _score_label: Label = $Summary/ScoreLabel
 @onready var _mood_label: Label = $Summary/MoodLabel
@@ -162,11 +164,12 @@ func begin(pair: Array) -> void:
 	_mood_change = [0.0, 0.0]
 	_step = "intro"
 	_intro.visible = true
-	for part in [_info, _cats, _question, _tiles, _summary]:
+	for part in [_info, _cats, _question, _tiles, _summary, _notes]:
 		part.visible = false
 	for i in 2:
 		if i < _pair.size() and _pair[i] != null:
 			_cat_pictures[i].texture = _pair[i].get_body()
+	_fill_notes()
 
 
 ## The Gentle hint perk: takes away one wrong tile in this round. The perks
@@ -182,12 +185,71 @@ func use_perk() -> void:
 			return
 
 
+## The matchmaker's notebook: both cats' likes, left open on the table for
+## the whole minigame.
+##
+## This is the first minigame a player meets, and without it the round is a
+## memory test - the likes were last seen on the match check screen, and
+## there is nothing to check against. With the notes it asks whether you are
+## paying attention, which is the thing the game is actually about.
+func _fill_notes() -> void:
+	for row in _notes_rows.get_children():
+		_notes_rows.remove_child(row)
+		row.queue_free()
+	for cat in _pair:
+		if cat == null:
+			continue
+		_notes_rows.add_child(_make_note_row(cat))
+
+
+## One line of the notebook: a cat's name, then each of its likes.
+func _make_note_row(cat: CatData) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+
+	var name_label := Label.new()
+	name_label.text = cat.display_name
+	name_label.custom_minimum_size = Vector2(140, 0)
+	name_label.add_theme_font_size_override("font_size", 20)
+	name_label.add_theme_color_override("font_color", Color(0.35, 0.2, 0.3))
+	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(name_label)
+
+	for like in cat.likes:
+		row.add_child(_make_note_like(String(like)))
+	return row
+
+
+## One like in the notebook: its picture and its name.
+func _make_note_like(like: String) -> HBoxContainer:
+	var chip := HBoxContainer.new()
+	chip.add_theme_constant_override("separation", 6)
+	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var icon := TextureRect.new()
+	icon.texture = Art.tex(LIKE_ICON_PATH % like.replace(" ", "_"), LIKE_ICON_SIZE)
+	icon.custom_minimum_size = Vector2(34, 34)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	chip.add_child(icon)
+
+	var label := Label.new()
+	label.text = like.left(1).to_upper() + like.substr(1)
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", Color(0.29, 0.16, 0.26))
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chip.add_child(label)
+	return chip
+
+
 func _on_start() -> void:
 	_intro.visible = false
 	_info.visible = true
 	_cats.visible = true
 	_question.visible = true
 	_tiles.visible = true
+	_notes.visible = true
 	_start_round()
 
 
@@ -296,6 +358,7 @@ func _show_summary() -> void:
 	_info.visible = false
 	_question.visible = false
 	_tiles.visible = false
+	_notes.visible = false
 	for bubble in _bubbles:
 		bubble.visible = false
 	_score_label.text = "You got %d of %d right!" % [_right_count, ROUNDS]

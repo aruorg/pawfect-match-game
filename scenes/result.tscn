@@ -115,6 +115,7 @@ text = "+0 treats"
 vertical_alignment = 1
 
 [node name="Reason" type="Label" parent="Panel"]
+theme_type_variation = &"Body"
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.2, 0.3, 1)

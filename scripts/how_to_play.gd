@@ -2,22 +2,35 @@ extends Control
 ## The "How to play" pages, shown before the first visit to the studio and
 ## from the button on the title screen.
 ##
-## Three short pages rather than one long wall of text: the player can read
-## one, press Next, and be matchmaking inside a minute. The text is kept
-## here, not in the scene, so the wording is in one place and the scene is
-## just a frame to pour it into.
+## Four pages, each one a handful of points rather than paragraphs: a
+## picture, a short heading and one line. Nobody reads an instructions
+## screen that looks like an essay, so every point here has to survive
+## being skimmed.
 ##
-## Every number quoted below comes from GameState, so the pages cannot drift
-## away from the rules the game actually plays by.
+## The pictures are the game's own icons, so a thing looks the same here as
+## it will when the player meets it. Every number comes from GameState, so
+## the pages cannot drift away from the rules the game plays by.
 
 const LAST_BUTTON := "Start matchmaking"
+
+const HEART := "res://assets/ui/heart.png"
+const HEART_HALF := "res://assets/ui/heart_half.png"
+const CAT := "res://assets/ui/icon_cat.png"
+const MATCH := "res://assets/ui/match_full.png"
+const TIMER := "res://assets/ui/icon_timer.png"
+const TREAT := "res://assets/ui/treat.png"
+const ADD_CAT := "res://assets/ui/icon_add_cat.png"
+const PERK := "res://assets/ui/perk_gentle_hint.png"
+
+const ICON_SIZE := Vector2i(128, 128)
+const ICON_SHOWN := Vector2(64, 64)
 
 ## Filled in _ready(), because the numbers come from GameState.
 var _pages: Array[Dictionary] = []
 var _page: int = 0
 
 @onready var _title: Label = $Panel/Margin/Rows/Title
-@onready var _body: RichTextLabel = $Panel/Margin/Rows/Body
+@onready var _points: VBoxContainer = $Panel/Margin/Rows/Points
 @onready var _counter: Label = $Panel/Margin/Rows/Buttons/Counter
 @onready var _back: Button = $Panel/Margin/Rows/Buttons/Back
 @onready var _next: Button = $Panel/Margin/Rows/Buttons/Next
@@ -42,45 +55,44 @@ func setup(_data: Dictionary = {}) -> void:
 func _build_pages() -> void:
 	_pages = [
 		{
-			"title": "You are training to be a matchmaker",
-			"body": "You are a student at the cat matchmaking school, and this is your final assignment.
-
-The school has handed you a studio full of cats and one instruction: see [b]%d of them paired off[/b] before you can call yourself qualified. Get three couples moving in together and you graduate.
-
-Nobody is going to tell you which cats belong together. That is the exam." % GameState.COUPLES_TO_WIN,
-		},
-		{
-			"title": "Reading a cat",
-			"body": "Pick two cats from the studio and send them out together.
-
-Every cat sits on one side of three lines: [b]Lazy or Energetic[/b], [b]Shy or Chatty[/b], [b]Tidy or Messy[/b]. Any two cats agree on some of them and clash on the rest.
-
-Before you commit, the match check lays out exactly where they agree and where they clash. Agreeing makes the dates easier. Clashing does not stop you - it just means you have more work to do.",
-		},
-		{
-			"title": "Three dates, one mood",
-			"body": "A pair gets up to [b]%d dates[/b]: the cafe, the park, then the seafood restaurant. Each one is a small game, and playing it well lifts both cats' mood.
-
-When a date ends, their average mood becomes a rating out of 5. [b]%d or more is a Great date.[/b] A Great date at the restaurant is the one that makes them a couple.
-
-[b]Willingness[/b] is how ready a cat is to give a shaky start another go. If the first date goes badly but the pair averages more than [b]%d%%[/b] willingness, they forgive it and carry on anyway." % [
-				GameState.DATES_PER_PAIR, GameState.GREAT_POINTS,
-				GameState.RESCUE_WILLINGNESS_PERCENT,
+			"title": "Your final assignment",
+			"points": [
+				[HEART, "Make %d couples" % GameState.COUPLES_TO_WIN,
+					"Do that and you graduate from matchmaking school."],
+				[CAT, "The studio is yours",
+					"A room full of cats, and nobody to tell you who belongs with who."],
 			],
 		},
 		{
-			"title": "Treats are the only currency",
-			"body": "There are no levels, no XP and no score. A date pays [b]%d treats for every point[/b] it scored, so a perfect date is %d treats.
-
-Spend them back at the studio:
-  [b]A new cat[/b] costs %d treats. You can keep %d cats at once.
-  [b]Perks[/b] cost %d to %d treats. Each one helps in one place: a gentle hint at the cafe, a dizzy mouse at the park, a second glance at the restaurant, and sweet talk to rescue a shaky second date.
-
-If a pair runs out of chances, both cats rest for %d minutes before they can date again." % [
-				GameState.TREATS_PER_POINT, GameState.TREATS_PER_POINT * 5,
-				GameState.CAT_PRICE, GameState.MAX_CATS,
-				_cheapest_perk(), _dearest_perk(),
-				roundi(GameState.COOLDOWN_SECONDS / 60.0),
+			"title": "Picking a pair",
+			"points": [
+				[CAT, "Every cat sits on three lines",
+					"Lazy or Energetic.   Shy or Chatty.   Tidy or Messy."],
+				[MATCH, "Check before you commit",
+					"The match check shows you where they agree and where they clash."],
+			],
+		},
+		{
+			"title": "The dates",
+			"points": [
+				[TIMER, "%d dates for each pair" % GameState.DATES_PER_PAIR,
+					"Cafe, park, then the seafood restaurant. Each one is a small game."],
+				[HEART, "Mood becomes a score",
+					"Out of 5 at the end of a date. %d or more is a Great date." % GameState.GREAT_POINTS],
+				[HEART_HALF, "Willingness",
+					"How ready a cat is to forgive a bad first date. Over %d%% and the pair carries on." % GameState.RESCUE_WILLINGNESS_PERCENT],
+			],
+		},
+		{
+			"title": "Treats",
+			"points": [
+				[TREAT, "The only thing you collect",
+					"%d treats per point, so a perfect date pays %d. No levels, no XP." % [
+						GameState.TREATS_PER_POINT, GameState.TREATS_PER_POINT * 5]],
+				[ADD_CAT, "New cats cost %d" % GameState.CAT_PRICE,
+					"The studio holds %d at a time." % GameState.MAX_CATS],
+				[PERK, "Perks cost %d to %d" % [_cheapest_perk(), _dearest_perk()],
+					"Each one helps in one place: the cafe, the park, the restaurant, or a shaky second date."],
 			],
 		},
 	]
@@ -101,16 +113,64 @@ func _dearest_perk() -> int:
 func _show_page() -> void:
 	var page: Dictionary = _pages[_page]
 	_title.text = page["title"]
-	_body.text = page["body"]
+
+	for row in _points.get_children():
+		_points.remove_child(row)
+		row.queue_free()
+	for point in page["points"]:
+		_points.add_child(_make_point(point[0], point[1], point[2]))
+
 	_counter.text = "%d of %d" % [_page + 1, _pages.size()]
-	_back.disabled = _page == 0
+	# On the first page there is no page to go back to, so Back leaves
+	# instead - a dead button just looks broken.
+	_back.text = "Back to menu" if _page == 0 else "Back"
 	_next.text = LAST_BUTTON if _page == _pages.size() - 1 else "Next"
+
+
+## One point: a picture on the left, a heading and a single line beside it.
+func _make_point(icon_path: String, heading: String, line: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+
+	var icon := TextureRect.new()
+	icon.texture = Art.tex(icon_path, ICON_SIZE)
+	icon.custom_minimum_size = ICON_SHOWN
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 2)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var heading_label := Label.new()
+	heading_label.text = heading
+	heading_label.add_theme_font_size_override("font_size", 26)
+	heading_label.add_theme_color_override("font_color", Color(0.35, 0.2, 0.3))
+	words.add_child(heading_label)
+
+	var line_label := Label.new()
+	line_label.text = line
+	# "Body" is the theme's plain reading font: the display font is lovely
+	# for a heading and hard work for a whole sentence.
+	line_label.theme_type_variation = &"Body"
+	line_label.add_theme_font_size_override("font_size", 19)
+	line_label.add_theme_color_override("font_color", Color(0.4, 0.27, 0.37))
+	line_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(line_label)
+
+	row.add_child(words)
+	return row
 
 
 func _on_back() -> void:
 	if _page > 0:
 		_page -= 1
 		_show_page()
+	else:
+		Router.go_to("title")
 
 
 func _on_next() -> void:

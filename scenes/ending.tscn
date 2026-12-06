@@ -48,6 +48,7 @@ text = "You are a qualified matchmaker"
 horizontal_alignment = 1
 
 [node name="Info" type="Label" parent="Panel"]
+theme_type_variation = &"Body"
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/font_color = Color(0.29, 0.16, 0.26, 1)

@@ -1,4 +1,7 @@
-[gd_resource type="Theme" load_steps=10 format=3]
+[gd_resource type="Theme" load_steps=12 format=3]
+
+[ext_resource type="FontFile" path="res://assets/ui/fonts/DarumadropOne-Regular.ttf" id="1_font"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/Poppins-Medium.ttf" id="2_body"]
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 bg_color = Color(1, 0.957, 0.918, 1)
@@ -105,6 +108,9 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [resource]
+default_font = ExtResource("1_font")
+Body/base_type = &"Label"
+Body/fonts/font = ExtResource("2_body")
 Button/colors/font_color = Color(0.239, 0.059, 0.169, 1)
 Button/colors/font_disabled_color = Color(0.42, 0.227, 0.333, 1)
 Button/colors/font_focus_color = Color(0.239, 0.059, 0.169, 1)

@@ -65,16 +65,10 @@ theme_override_font_sizes/font_size = 44
 text = "How to play"
 horizontal_alignment = 1
 
-[node name="Body" type="RichTextLabel" parent="Panel/Margin/Rows"]
+[node name="Points" type="VBoxContainer" parent="Panel/Margin/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
-bbcode_enabled = true
-fit_content = false
-scroll_active = false
-theme_override_colors/default_color = Color(0.29, 0.16, 0.26, 1)
-theme_override_font_sizes/normal_font_size = 23
-theme_override_font_sizes/bold_font_size = 23
-text = "Body text"
+theme_override_constants/separation = 26
 
 [node name="Buttons" type="HBoxContainer" parent="Panel/Margin/Rows"]
 layout_mode = 2
