@@ -36,6 +36,10 @@ const RIGHT_DELTA := 0.20
 const WRONG_DELTA := -0.10
 ## How long the green / red answer stays up before the next round.
 const FLASH_SECONDS := 1.5
+## The notes can be opened once per cafe date, for this many seconds. One
+## peek only, so the notes are a lifeline and the Gentle hint perk (one
+## wrong answer removed) is still worth having.
+const PEEK_SECONDS := 3.0
 
 const RIGHT_COLOR := Color(0.55, 0.82, 0.5)
 const WRONG_COLOR := Color(0.93, 0.42, 0.42)
@@ -98,7 +102,14 @@ const TILE := preload("res://scenes/tile_button.tscn")
 @onready var _bubble_texts: Array[Label] = [$Cats/BubbleA/Margin/Text, $Cats/BubbleB/Margin/Text]
 @onready var _question: Label = $Question
 @onready var _tiles: HBoxContainer = $Tiles
+## The player's notes (each cat's likes). Hidden; the Notes button shows them
+## once per date for PEEK_SECONDS, then it greys out.
 @onready var _notes: PanelContainer = $Notes
+@onready var _notes_button: Button = $NotesButton
+@onready var _peek_timer: Timer = $PeekTimer
+## The little message on the first click: "once per date, for 3 seconds",
+## with Use and Not now.
+@onready var _peek_ask: PanelContainer = $PeekAsk
 @onready var _notes_rows: VBoxContainer = $Notes/Margin/Rows/CatRows
 @onready var _summary: VBoxContainer = $Summary
 @onready var _score_label: Label = $Summary/ScoreLabel
@@ -120,6 +131,8 @@ var _last_asked: Array[StringName] = [&"", &""]
 ## total (on the 0-to-1 scale), for the "All done!" page.
 var _right_count: int = 0
 var _mood_change: Array[float] = [0.0, 0.0]
+## True once the player has used this date's one peek at the notes.
+var _peek_used: bool = false
 ## "intro", "asking", "flash" or "done".
 var _step: String = ""
 var _standalone: bool = false
@@ -127,6 +140,11 @@ var _standalone: bool = false
 
 func _ready() -> void:
 	_start.pressed.connect(_on_start)
+	_notes_button.pressed.connect(_ask_peek)
+	$PeekAsk/Margin/Rows/Buttons/Use.pressed.connect(_peek)
+	$PeekAsk/Margin/Rows/Buttons/NotNow.pressed.connect(func() -> void: _peek_ask.visible = false)
+	_peek_timer.wait_time = PEEK_SECONDS
+	_peek_timer.timeout.connect(_show_notes.bind(false))
 	_done.pressed.connect(_on_done)
 	_round_timer.wait_time = SECONDS_PER_ROUND
 	_round_timer.timeout.connect(_on_time_up)
@@ -162,9 +180,10 @@ func begin(pair: Array) -> void:
 	_last_asked = [&"", &""]
 	_right_count = 0
 	_mood_change = [0.0, 0.0]
+	_peek_used = false
 	_step = "intro"
 	_intro.visible = true
-	for part in [_info, _cats, _question, _tiles, _summary, _notes]:
+	for part in [_info, _cats, _question, _tiles, _summary, _notes, _notes_button, _peek_ask]:
 		part.visible = false
 	for i in 2:
 		if i < _pair.size() and _pair[i] != null:
@@ -252,13 +271,51 @@ func _on_start() -> void:
 	_cats.visible = true
 	_question.visible = true
 	_tiles.visible = true
-	_notes.visible = true
+	_notes_button.visible = true
 	_start_round()
+
+
+## The Notes button: first explains the rule ("once per date, for 3
+## seconds") and waits for Use or Not now.
+func _ask_peek() -> void:
+	if _peek_used or _step != "asking":
+		return
+	_peek_ask.visible = true
+
+
+## Use: opens the notes for PEEK_SECONDS. Only once per date. The round
+## timer keeps running meanwhile.
+func _peek() -> void:
+	_peek_ask.visible = false
+	if _peek_used or _step != "asking":
+		return
+	_peek_used = true
+	_show_notes(true)
+	_peek_timer.start()
+
+
+## Shows or hides the notes and brings the button up to date:
+## "Notes ▲" while the peek is still available, "Notes ▼" (greyed) while
+## the notes are open, "Notes used" (greyed) once the peek is spent.
+func _show_notes(open: bool) -> void:
+	_notes.visible = open
+	if not open:
+		_peek_ask.visible = false
+	if open:
+		_notes_button.text = "Notes ▼"
+	elif _peek_used:
+		_notes_button.text = "Notes used"
+		_peek_timer.stop()
+	else:
+		_notes_button.text = "Notes ▲"
+	_notes_button.disabled = _peek_used
 
 
 func _start_round() -> void:
 	_round += 1
 	_round_label.text = "Round %d of %d" % [_round, ROUNDS]
+	# Every round starts with the notes closed: try from memory first.
+	_show_notes(false)
 
 	# The cats take turns: round 1 cat 0 forgets, round 2 cat 1, and so on.
 	_forgetful = (_round - 1) % 2
@@ -312,6 +369,7 @@ func _on_time_up() -> void:
 func _answer(like: String) -> void:
 	_step = "flash"
 	_round_timer.stop()
+	_peek_ask.visible = false   # The question is over; no peeking now.
 	var right := like == String(_q["correct"])
 	var delta := RIGHT_DELTA if right else WRONG_DELTA
 	scored.emit(_remembered, delta)
@@ -361,7 +419,8 @@ func _show_summary() -> void:
 	_info.visible = false
 	_question.visible = false
 	_tiles.visible = false
-	_notes.visible = false
+	_show_notes(false)
+	_notes_button.visible = false
 	for bubble in _bubbles:
 		bubble.visible = false
 	_score_label.text = "You got %d of %d right!" % [_right_count, ROUNDS]
