@@ -24,12 +24,22 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
+[node name="Scrim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.1, 0.03, 0.11, 0.42)
+
 [node name="Logo" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 290.0
-offset_top = 110.0
-offset_right = 990.0
-offset_bottom = 390.0
+offset_left = 455.0
+offset_top = 24.0
+offset_right = 825.0
+offset_bottom = 394.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -37,18 +47,41 @@ stretch_mode = 5
 [node name="PlayButton" type="Button" parent="."]
 layout_mode = 0
 offset_left = 500.0
-offset_top = 450.0
+offset_top = 414.0
 offset_right = 780.0
-offset_bottom = 534.0
+offset_bottom = 492.0
 theme_override_font_sizes/font_size = 36
 text = "Play"
 
+[node name="HowToButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 500.0
+offset_top = 504.0
+offset_right = 780.0
+offset_bottom = 562.0
+theme_override_font_sizes/font_size = 24
+text = "How to play"
+
 [node name="SoundButton" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 600.0
-offset_top = 556.0
-offset_right = 680.0
-offset_bottom = 636.0
+offset_left = 604.0
+offset_top = 580.0
+offset_right = 676.0
+offset_bottom = 652.0
 tooltip_text = "Sound: on"
 ignore_texture_size = true
 stretch_mode = 5
+
+[node name="SoundLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 656.0
+offset_right = 820.0
+offset_bottom = 686.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.97, 1)
+theme_override_colors/font_outline_color = Color(0.17, 0.05, 0.14, 0.9)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Sound: on"
+horizontal_alignment = 1

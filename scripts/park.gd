@@ -50,7 +50,10 @@ const MOUSE_PATH := "res://assets/minigames/park_mouse.png"
 const MOUSE_CAUGHT_PATH := "res://assets/minigames/park_mouse_caught.png"
 const HIT_SPARKLE_PATH := "res://assets/minigames/park_hit_sparkle.png"
 const ZONE_SPARKLE_PATH := "res://assets/minigames/park_zone_sparkle.png"
-const MOUSE_SIZE := Vector2i(120, 80)
+## The mouse is drawn from a square picture, so this box is fitted to,
+## not filled: a 110-tall box puts a mouse of about 110x70 in a bar
+## that is 100 tall.
+const MOUSE_SIZE := Vector2i(140, 110)
 const HIT_SPARKLE_SIZE := Vector2i(180, 180)
 
 ## The bar and the zone are drawn in code (not painted into a picture), so
@@ -289,7 +292,9 @@ func _draw() -> void:
 ## Moves the mouse picture to _mouse_x on the lane, facing where it runs.
 func _place_mouse() -> void:
 	_mouse.position = Vector2(_mouse_x, _lane_y) - _mouse.size / 2.0
-	_mouse.flip_h = _direction < 0.0
+	# Both mouse pictures are drawn facing LEFT (nose left, tail trailing
+	# right), so the one that needs flipping is the one running RIGHT.
+	_mouse.flip_h = _direction > 0.0
 
 
 ## The furthest left and right the mouse's centre can go, so the whole

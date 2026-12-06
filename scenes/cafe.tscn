@@ -119,10 +119,10 @@ stretch_mode = 5
 
 [node name="BubbleA" type="PanelContainer" parent="Cats"]
 layout_mode = 0
-offset_left = 105.0
-offset_top = 250.0
-offset_right = 325.0
-offset_bottom = 390.0
+offset_left = 88.0
+offset_top = 228.0
+offset_right = 332.0
+offset_bottom = 392.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
 
@@ -137,18 +137,17 @@ theme_override_constants/margin_bottom = 8
 [node name="Text" type="Label" parent="Cats/BubbleA/Margin"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "?
-What does Cat like again?"
+text = "Wait... what is it you like again?"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="BubbleB" type="PanelContainer" parent="Cats"]
 layout_mode = 0
-offset_left = 955.0
-offset_top = 250.0
-offset_right = 1175.0
-offset_bottom = 390.0
+offset_left = 948.0
+offset_top = 228.0
+offset_right = 1192.0
+offset_bottom = 392.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
 
@@ -163,8 +162,7 @@ theme_override_constants/margin_bottom = 8
 [node name="Text" type="Label" parent="Cats/BubbleB/Margin"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "?
-What does Cat like again?"
+text = "Wait... what is it you like again?"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -172,14 +170,14 @@ autowrap_mode = 3
 [node name="Question" type="Label" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 340.0
-offset_top = 190.0
-offset_right = 940.0
-offset_bottom = 270.0
+offset_left = 380.0
+offset_top = 232.0
+offset_right = 900.0
+offset_bottom = 280.0
 mouse_filter = 2
-theme_override_fonts/font = SubResource("FontVariation_bold")
-theme_override_font_sizes/font_size = 30
-text = "Cat forgot what Cat likes."
+theme_override_colors/font_color = Color(0.45, 0.3, 0.4, 1)
+theme_override_font_sizes/font_size = 22
+text = "Pick what Cat says"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

@@ -14,6 +14,7 @@ signal screen_changed(screen: String)
 
 const SCREENS := {
 	"title": "res://scenes/title.tscn",
+	"help": "res://scenes/how_to_play.tscn",
 	"hub": "res://scenes/studio.tscn",
 	"match": "res://scenes/match_check.tscn",
 	"date": "res://scenes/date.tscn",

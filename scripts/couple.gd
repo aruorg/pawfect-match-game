@@ -35,10 +35,18 @@ func _ready() -> void:
 
 	GameState.end_pair_as_couple()
 
-	_headline.text = "%s and %s became a couple" % [first, second]
-	_subtitle.text = "They have moved out together. That is %d of %d." % [
-		GameState.couples_made, GameState.COUPLES_TO_WIN,
-	]
+	_headline.text = "%s and %s are a match!" % [first, second]
+
+	# Say what this means for the player, not just a count: a first-time
+	# player has no reason to know what "1 of 3" is counting.
+	var left := GameState.COUPLES_TO_WIN - GameState.couples_made
+	if left > 0:
+		_subtitle.text = "They are moving in together. %d more %s and you graduate." % [
+			left, "match" if left == 1 else "matches",
+		]
+	else:
+		_subtitle.text = "They are moving in together - and that is your final assignment done."
+
 	_continue.text = "See how it ended" if GameState.has_won() else "Back to the studio"
 
 
