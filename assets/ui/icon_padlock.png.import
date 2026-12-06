@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drd06x4u46pvu"
-path="res://.godot/imported/trait_tidy.png-0c046bd18525153cf6ce02cd34704d38.ctex"
+uid="uid://7j64swe7w8jt"
+path="res://.godot/imported/icon_padlock.png-da534a44e921c8e0a61b9c253eac0bb9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/trait_tidy.png"
-dest_files=["res://.godot/imported/trait_tidy.png-0c046bd18525153cf6ce02cd34704d38.ctex"]
+source_file="res://assets/ui/icon_padlock.png"
+dest_files=["res://.godot/imported/icon_padlock.png-da534a44e921c8e0a61b9c253eac0bb9.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://w25fjhqg28uj"
-path="res://.godot/imported/trait_lazy.png-c62ca915533a02035716630bfdaef2f5.ctex"
+uid="uid://e66de84waw28"
+path="res://.godot/imported/speech_bubble_right.png-3056e318c96fbae651649bf7c36345ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/trait_lazy.png"
-dest_files=["res://.godot/imported/trait_lazy.png-c62ca915533a02035716630bfdaef2f5.ctex"]
+source_file="res://assets/ui/speech_bubble_right.png"
+dest_files=["res://.godot/imported/speech_bubble_right.png-3056e318c96fbae651649bf7c36345ef.ctex"]
 
 [params]
 

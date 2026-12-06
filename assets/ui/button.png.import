@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c7na17ld3oq64"
-path="res://.godot/imported/trait_messy.png-b9a1bd61d7e05a4310b3b058f3a30a83.ctex"
+uid="uid://cu0h674divb3q"
+path="res://.godot/imported/button.png-473760ec7449fb30c95f607492aecb17.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/trait_messy.png"
-dest_files=["res://.godot/imported/trait_messy.png-b9a1bd61d7e05a4310b3b058f3a30a83.ctex"]
+source_file="res://assets/ui/button.png"
+dest_files=["res://.godot/imported/button.png-473760ec7449fb30c95f607492aecb17.ctex"]
 
 [params]
 
