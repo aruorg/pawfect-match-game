@@ -85,3 +85,18 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
 text = "Sound: on"
 horizontal_alignment = 1
+
+[node name="MusicCredit" type="Label" parent="."]
+theme_type_variation = &"Body"
+layout_mode = 0
+offset_left = 140.0
+offset_top = 690.0
+offset_right = 1140.0
+offset_bottom = 714.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.97, 0.9)
+theme_override_colors/font_outline_color = Color(0.17, 0.05, 0.14, 0.8)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Music: \"cherry blossom\" by snoozy beats · \"Glowing Tides\" by Purrple Cat · CC BY 4.0 · more in CREDITS.md"
+horizontal_alignment = 1
