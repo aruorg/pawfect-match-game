@@ -101,7 +101,7 @@ const TALK := [
 		[
 			{"who": 1, "text": "You came back, {them}! I brought my favourite toy mouse."},
 			{"who": 0, "text": "Then we had better catch it together."},
-			{"who": 1, "text": "Last one to the grass is a wet kitten."},
+			{"who": 1, "text": "Let's race to the grass! Ready, set, go!"},
 		],
 		[
 			{"who": 0, "text": "I have not been out here since I was a kitten, {them}."},
