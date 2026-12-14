@@ -34,6 +34,7 @@ func _ready() -> void:
 		_names[i].text = cat.display_name
 
 	GameState.end_pair_as_couple()
+	Sfx.default_meow()   # A happy meow for the new couple.
 
 	_headline.text = "%s and %s are a match!" % [first, second]
 

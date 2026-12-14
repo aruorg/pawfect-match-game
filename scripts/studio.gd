@@ -225,10 +225,14 @@ func _pick(cat: CatData) -> void:
 
 	if _picked == null:
 		_picked = cat                    # First cat of the pair.
+		Sfx.meow(cat)                    # Its own meow: "I'm in!"
 	elif _picked == cat:
 		_picked = null                   # Pressed again: un-pick it.
 	else:
-		# Second cat: the pair is complete, on to the match check.
+		# Second cat: the pair is complete, on to the match check. Sfx
+		# lives the whole game, so this meow keeps playing on the next
+		# screen.
+		Sfx.meow(cat)
 		GameState.start_pair(_picked, cat)
 		Router.go_to("match")
 		return
