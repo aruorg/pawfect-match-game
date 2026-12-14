@@ -27,6 +27,15 @@ const HINT_PICKED := "%s is picked. Now choose a partner."
 ## How often the countdowns and buttons are updated, in seconds.
 const REFRESH_SECONDS := 1.0
 
+## Smooth scrolling in the cat list. Godot's own ScrollContainer jumps a
+## big piece of the list per mouse-wheel step, which feels sudden in the
+## browser. Instead, every step moves a target a little, and the list glides
+## towards it.
+## How far one mouse-wheel step moves the list, in pixels (a row is 86).
+const WHEEL_STEP := 32.0
+## How quickly the list catches up with the target: higher is snappier.
+const GLIDE_SPEED := 12.0
+
 ## The perks in the shop, in the order of the buttons. GameState only knows
 ## the ids and prices; the names and what they do are for the player.
 ## Each perk's icon is at res://assets/ui/perk_<id>.png (a magenta square
@@ -56,6 +65,7 @@ void fragment() {
 @onready var _hint: Label = $Hint
 ## The rows sit in an Inset with space at the top and bottom, so a pink row
 ## never pokes out over the panel's rounded corners.
+@onready var _scroll: ScrollContainer = $CatList/Inset/Scroll
 @onready var _rows: VBoxContainer = $CatList/Inset/Scroll/Rows
 @onready var _stage: Control = $Stage
 @onready var _body: TextureRect = $Stage/Body
@@ -75,6 +85,13 @@ var _picked: CatData = null
 var _perk_cards: Array[Dictionary] = []
 ## The grey look for locked cats, made once from LOCKED_SHADER.
 var _locked_material := ShaderMaterial.new()
+## Where the cat list is gliding to, in pixels from the top (see
+## WHEEL_STEP). -1 means it is not gliding.
+var _scroll_target: float = -1.0
+## Where the list is right now while gliding, with decimals. The list itself
+## only takes whole pixels, so rounding every frame could get stuck a pixel
+## short of the target; keeping the exact position here avoids that.
+var _scroll_pos: float = 0.0
 
 
 func _ready() -> void:
@@ -85,6 +102,7 @@ func _ready() -> void:
 	_card.show_portrait(false)
 	_card.select_pressed.connect(_on_card_button_pressed)
 	_stage.resized.connect(_place_body)
+	_scroll.gui_input.connect(_on_list_input)
 	_refresh_timer.wait_time = REFRESH_SECONDS
 	_refresh_timer.timeout.connect(_refresh)
 	_refresh_timer.start()
@@ -107,6 +125,53 @@ func _ready() -> void:
 		first = GameState.owned[0]
 	if first != null:
 		_show(first)
+
+
+## Mouse wheel over the cat list: move the target a small step and let
+## _process() glide there, instead of the ScrollContainer's own big jump.
+## accept_event() stops the ScrollContainer from also scrolling by itself.
+func _on_list_input(event: InputEvent) -> void:
+	var wheel := event as InputEventMouseButton   # null for any other input
+	if wheel == null or not wheel.pressed:
+		return
+	var direction := 0.0
+	if wheel.button_index == MOUSE_BUTTON_WHEEL_UP:
+		direction = -1.0
+	elif wheel.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		direction = 1.0
+	else:
+		return
+	_scroll.accept_event()
+	# Browsers and touchpads send "how much" the wheel turned as factor;
+	# a normal mouse wheel sends 1 (or 0 when it is not known). Kept between
+	# a fifth and three steps, so one fast flick can't throw the list around.
+	var amount := clampf(wheel.factor, 0.2, 3.0) if wheel.factor > 0.0 else 1.0
+	if _scroll_target < 0.0:
+		# Not gliding yet: start from where the list is now (it may have
+		# been moved with the scroll bar in the meantime).
+		_scroll_pos = float(_scroll.scroll_vertical)
+	var start := _scroll_target if _scroll_target >= 0.0 else _scroll_pos
+	_scroll_target = clampf(start + direction * WHEEL_STEP * amount, 0.0, _max_scroll())
+
+
+## Glides the cat list towards _scroll_target, a bit closer every frame.
+## Moving a fixed share of the remaining distance each frame makes it start
+## quickly and slow down softly at the end.
+func _process(delta: float) -> void:
+	if _scroll_target < 0.0:
+		return
+	# 1 - exp(...) keeps the speed the same on fast and slow computers.
+	_scroll_pos = lerpf(_scroll_pos, _scroll_target, 1.0 - exp(-GLIDE_SPEED * delta))
+	if absf(_scroll_target - _scroll_pos) < 0.5:
+		_scroll_pos = _scroll_target
+		_scroll_target = -1.0   # Arrived: stop gliding.
+	_scroll.scroll_vertical = roundi(_scroll_pos)
+
+
+## The furthest the list can scroll down: its full height minus what fits.
+func _max_scroll() -> float:
+	var bar := _scroll.get_v_scroll_bar()
+	return maxf(0.0, bar.max_value - bar.page)
 
 
 ## Fills the list: one row per cat, the player's own first, then the ones
