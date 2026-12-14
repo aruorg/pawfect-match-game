@@ -41,7 +41,7 @@ Every number is a named constant, so it can be tuned in the file given.
 ## Project structure
 
 - `assets/` — art, audio, fonts and the UI theme:
-  - `assets/backgrounds/` (cafe, park, restaurant), `assets/cats/` (bodies `<id>.png`, portraits `<id>_portrait.png`, and the cat data `<id>.tres`), `assets/tiles/` (`like_<like>.png`, `dish_<dish>.png`), `assets/minigames/` (park pictures), `assets/ui/` (icons, logo, heart, perks, bubbles, `lofi_theme.tres`), `assets/ui/fonts/`, `assets/audio/music/`.
+  - `assets/backgrounds/` (cafe, park, restaurant), `assets/cats/` (bodies `<id>.png`, portraits `<id>_portrait.png`, and the cat data `<id>.tres`), `assets/tiles/` (`like_<like>.png`, `dish_<dish>.png`), `assets/minigames/` (park pictures), `assets/ui/` (icons, logo, heart, perks, bubbles, `lofi_theme.tres`), `assets/ui/fonts/`, `assets/audio/music/`, `assets/audio/sound_effects/`.
 - `scenes/` — one scene per screen, plus reusable pieces. `main.tscn` (project root) is the start scene: it holds the screen host and the HUD (treats counter, Menu button).
 - `scripts/` — one script per scene with the same name, plus the shared scripts below.
 
@@ -66,6 +66,7 @@ The minigames `cafe.tscn`, `park.tscn` and `restaurant.tscn` are not screens: th
 - `Art` (`scripts/art.gd`) — `Art.tex(path, size)` loads a texture, or shows a magenta square if the file is missing, so missing art never stops the game.
 - `Router` (`scripts/router.gd`) — `Router.go_to("hub", data)` swaps the screen inside `main.tscn`'s host and calls the new screen's `setup(data)` if it has one. Screens never call `change_scene_to_file()`. It sends `screen_changed(screen)`.
 - `Music` (`scripts/music.gd`) — background music, see below.
+- `Sfx` (`scripts/sfx.gd`) — the cats' meows, see below.
 
 **Shared scripts and pieces:**
 
@@ -89,6 +90,7 @@ Run on their own (F6), the minigames start with Mochi and Biscuit and print thei
 - **Art** goes through `Art.tex()`. File names are lowercase without spaces (the web export is case-sensitive); replacing a picture is just copying a file over the old one at the same path. Each cat's `faces` must match its body picture.
 - **Theme and fonts:** `assets/ui/lofi_theme.tres` (cream panels, pink buttons). Headings and buttons use **Darumadrop One** (`daruma_drop_one.ttf`, also the project's default font); body text uses **Poppins Medium** (`poppins_medium.ttf`, the theme's `Body` text style). Darumadrop One has no ♥ symbol and Poppins neither, so use pictures (`assets/ui/heart.png`) rather than symbol characters the fonts may not have.
 - **Music** (`scripts/music.gd`): "cherry blossom" by snoozy beats on the title, How to play, couple page and ending; "Glowing Tides" by Purrple Cat in the studio, match check, dates and results (`SCREEN_TRACKS`). The same track keeps playing across screens; switching fades over in 1 s. Volume: `VOLUME_DB` (−32). The title's sound button calls `Music.set_enabled()`. Music files are `.ogg` (loops cleanly, small). In the web build, music starts on the first click (browsers block sound before that).
+- **Meows** (`scripts/sfx.gd`): every cat has its own meow (`CAT_MEOWS`, by cat id; two cats share each file in `assets/audio/sound_effects/`), played when it is picked for a pair in the studio and every time it says a line on a date (`Sfx.meow(cat)`). `meow_default.ogg` (`Sfx.default_meow()`) plays when the couple page opens, and stands in for a cat without a meow of its own. Volume: `VOLUME_DB` (−14). The title's sound button mutes the meows too (Sfx plays only while `Music.enabled`).
 - **Credits:** both music tracks are CC BY 4.0 and the fonts are SIL OFL 1.1. They are credited at the bottom of the title screen and in `CREDITS.md`. **Whenever someone else's work is added (music, art, fonts, sounds), add it to `CREDITS.md`** and keep its licence next to the file.
 - **Git LFS is not used** (decided by the team): the files are small. Keep pictures and music reasonably sized instead (e.g. music around 160 kbps Ogg).
 

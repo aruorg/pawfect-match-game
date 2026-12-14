@@ -21,6 +21,7 @@ GameState="*uid://o865jo0xr3jv"
 Art="*uid://bcds2et3f0gna"
 Router="*res://scripts/router.gd"
 Music="*res://scripts/music.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 

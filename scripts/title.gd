@@ -5,8 +5,9 @@ extends Control
 ## A background picture, the Pawfect Match logo, a big Play button that
 ## opens the hub, and a sound button under it.
 ##
-## The sound button turns the background music on and off (the Music
-## autoload keeps the setting, so it holds for the whole game). The music
+## The sound button turns all sound on and off: the background music and
+## the cats' meows (the Music autoload keeps the setting, and Sfx checks
+## it, so it holds for the whole game). The music
 ## is credited at the bottom of this screen, as its CC BY licence asks.
 ##
 ## The treats counter (in main.tscn) is hidden while this screen is on

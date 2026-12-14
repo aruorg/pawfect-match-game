@@ -218,6 +218,7 @@ func _show_next_line() -> void:
 		"them": GameState.pair[other].display_name,
 	}))
 	_bubbles[other].visible = false
+	Sfx.meow(GameState.pair[who])   # The cat talking meows its own meow.
 
 	# The cat talking stands out; the one listening waits in the back.
 	_cats[who].modulate = Color(1, 1, 1)
