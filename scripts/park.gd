@@ -13,7 +13,7 @@ extends Control
 ## The minigame never changes the mood itself. The date screen owns the mood
 ## and the mood bars, so the mood rules live in one place.
 ##
-## Run this scene on its own (F6) to test it: it starts by itself with Mochi
+## Run this scene on its own (F6) to test it: it opens on the intro with Mochi
 ## and Biscuit and prints every signal to the Output panel. Press D to test
 ## the Dizzy mouse perk.
 
@@ -77,12 +77,16 @@ const TEST_PAIR := ["res://assets/cats/mochi.tres", "res://assets/cats/biscuit.t
 @onready var _try_label: Label = $Info/TryLabel
 @onready var _time_label: Label = $Info/TimeLabel
 @onready var _feedback: Label = $Feedback
+@onready var _info: VBoxContainer = $Info
+@onready var _intro: Control = $Intro
+@onready var _start: Button = $Intro/Box/StartButton
 @onready var _try_timer: Timer = $TryTimer
 @onready var _pause_timer: Timer = $PauseTimer
 
 var _pair: Array = []
 var _try_number: int = 0            ## Which try is on, 1 to TRIES. 0 = not started.
 var _running: bool = false          ## True while the mouse is running and a click counts.
+var _in_intro: bool = false         ## True while the intro is on show (before Start).
 var _speed: float = START_SPEED
 var _direction: float = 1.0         ## 1 = running right, -1 = running left.
 var _mouse_x: float = 0.0           ## Where the CENTRE of the mouse is.
@@ -111,6 +115,7 @@ func _ready() -> void:
 	_pause_timer.wait_time = PAUSE_SECONDS
 	_try_timer.timeout.connect(_on_try_timer_timeout)
 	_pause_timer.timeout.connect(_on_pause_timer_timeout)
+	_start.pressed.connect(_on_start)
 
 	# Place everything now, and again if the screen size ever changes.
 	resized.connect(_layout)
@@ -129,10 +134,27 @@ func _ready() -> void:
 		begin(test_pair)
 
 
-## Starts the minigame. Called by the date screen.
+## Starts the minigame. Called by the date screen. Like the cafe and the
+## restaurant, it opens on the intro (name, what to do, Start); the first
+## try starts when the player presses Start.
 func begin(pair: Array) -> void:
 	_pair = pair
 	_try_number = 0
+	_show_intro(true)
+
+
+## Shows the intro and hides the game (bar, lines, mouse, "Try 1 of 5"),
+## or the other way round.
+func _show_intro(on: bool) -> void:
+	_in_intro = on
+	_intro.visible = on
+	for part in [_info, _mouse, _zone_sparkle]:
+		part.visible = not on
+	queue_redraw()  # The bar and the lines are drawn in _draw().
+
+
+func _on_start() -> void:
+	_show_intro(false)
 	_start_next_try()
 
 
@@ -272,6 +294,9 @@ func _layout() -> void:
 ## it. Everything here is drawn behind the mouse and the sparkles, because
 ## children are always drawn on top of their parent.
 func _draw() -> void:
+	if _in_intro:
+		return  # Nothing to see behind the intro yet.
+
 	# The bar: a box with fully rounded ends, like a pill.
 	var bar_style := StyleBoxFlat.new()
 	bar_style.bg_color = BAR_FILL
